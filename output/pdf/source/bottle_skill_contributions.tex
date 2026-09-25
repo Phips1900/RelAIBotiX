@@ -1,0 +1,126 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{pgfplots}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\pgfplotsset{compat=1.18}
+\definecolor{Move}{HTML}{4C78A8}
+\definecolor{Pick}{HTML}{F58518}
+\definecolor{Carry}{HTML}{54A24B}
+\definecolor{Place}{HTML}{E45756}
+\begin{document}
+\begin{tikzpicture}[font=\fontsize{8}{9.5}\selectfont]
+\begin{axis}[at={(0,0pt)},anchor=south west,
+width=181pt,height=124pt,scale only axis,
+xmin=0,xmax=10.4,ymin=0.35,ymax=7.65,
+xbar stacked,bar width=9pt,
+axis x line*=bottom,axis y line*=left,
+y axis line style={draw=none},ytick style={draw=none},
+xtick={0,2,4,6,8,10},tick align=outside,
+ytick={7,6,4.5,3.5,2,1},
+yticklabels={{ACT\enspace 125 g},{ACT\enspace 547 g},{$\pi$0.5\enspace 125 g},{$\pi$0.5\enspace 547 g},{SmolVLA\enspace 125 g},{SmolVLA\enspace 547 g}},
+yticklabel style={font=\fontsize{7}{8}\selectfont},
+xticklabel style={font=\fontsize{7}{8}\selectfont},
+xmajorgrids=true,grid style={gray!20,line width=0.3pt},
+axis line style={black!60,line width=0.4pt},
+tick style={black!60,line width=0.4pt},
+clip=false,
+title={(a) CS3: physical Franka},title style={font=\bfseries\fontsize{8}{10}\selectfont,yshift=3pt}]
+\addplot[fill=Move,draw=white,line width=0.25pt] coordinates {(1.240880274661,7) (1.037683684988,6) (1.284663148927,4.5) (1.172239824560,3.5) (1.028462451343,2) (1.758222506233,1)};
+\addplot[fill=Pick,draw=white,line width=0.25pt] coordinates {(2.016965445774,7) (2.035856859906,6) (1.814934891319,4.5) (1.972085088355,3.5) (1.990037711833,2) (2.198787871151,1)};
+\addplot[fill=Carry,draw=white,line width=0.25pt] coordinates {(1.577614129360,7) (1.544119922760,6) (1.371544468746,4.5) (1.308384723798,3.5) (1.431296492150,2) (1.246858418796,1)};
+\addplot[fill=Place,draw=white,line width=0.25pt] coordinates {(1.056944722899,7) (1.095299580192,6) (0.908012585095,4.5) (0.779195766306,3.5) (1.003733206678,2) (0.833859768766,1)};
+\end{axis}
+\node[font=\fontsize{6.5}{8}\selectfont] at (90.5pt,127pt) {Percentages: shares of each bar's total};
+\node[anchor=west,font=\fontsize{6.5}{8}\selectfont,xshift=2pt] at (102.55050266pt,112.95890411pt) {$P_{\mathrm{fail}} = 5.89 \times 10^{-7}$};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (10.79804470pt,112.95890411pt) {21\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (39.14756755pt,112.95890411pt) {34\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (70.42732251pt,112.95890411pt) {27\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (93.35305098pt,112.95890411pt) {18\%};
+\node[anchor=west,font=\fontsize{6.5}{8}\selectfont,xshift=2pt] at (99.42747776pt,95.97260274pt) {$P_{\mathrm{fail}} = 5.71 \times 10^{-7}$};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (9.02984360pt,95.97260274pt) {18\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (35.77555700pt,95.97260274pt) {36\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (66.92823958pt,95.97260274pt) {27\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (89.89626506pt,95.97260274pt) {19\%};
+\node[anchor=west,font=\fontsize{6.5}{8}\selectfont,xshift=2pt] at (93.61798770pt,70.49315068pt) {$P_{\mathrm{fail}} = 5.38 \times 10^{-7}$};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (11.17903990pt,70.49315068pt) {24\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (38.15150362pt,70.49315068pt) {34\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (65.88000189pt,70.49315068pt) {25\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (85.71653203pt,70.49315068pt) {17\%};
+\node[anchor=west,font=\fontsize{6.5}{8}\selectfont,xshift=2pt] at (91.05527673pt,53.50684932pt) {$P_{\mathrm{fail}} = 5.23 \times 10^{-7}$};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (10.20074078pt,53.50684932pt) {22\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (37.56241430pt,53.50684932pt) {38\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (66.10881026pt,53.50684932pt) {25\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (84.27477511pt,53.50684932pt) {15\%};
+\node[anchor=west,font=\fontsize{6.5}{8}\selectfont,xshift=2pt] at (94.91239471pt,28.02739726pt) {$P_{\mathrm{fail}} = 5.45 \times 10^{-7}$};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (8.94960114pt,28.02739726pt) {19\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (35.21635737pt,28.02739726pt) {36\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (64.98854443pt,28.02739726pt) {26\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (86.17798556pt,28.02739726pt) {18\%};
+\node[anchor=west,font=\fontsize{6.5}{8}\selectfont,xshift=2pt] at (105.07969906pt,11.04109589pt) {$P_{\mathrm{fail}} = 6.04 \times 10^{-7}$};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (15.29991700pt,11.04109589pt) {29\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (49.73351692pt,11.04109589pt) {36\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (79.71726589pt,11.04109589pt) {21\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (97.82351550pt,11.04109589pt) {14\%};
+\begin{axis}[at={(0,-164pt)},anchor=south west,
+width=181pt,height=124pt,scale only axis,
+xmin=0,xmax=10.4,ymin=0.35,ymax=7.65,
+xbar stacked,bar width=9pt,
+axis x line*=bottom,axis y line*=left,
+y axis line style={draw=none},ytick style={draw=none},
+xtick={0,2,4,6,8,10},tick align=outside,
+ytick={7,6,4.5,3.5,2,1},
+yticklabels={{ACT\enspace 0.2 kg},{ACT\enspace 5 kg},{$\pi$0.5\enspace 0.2 kg},{$\pi$0.5\enspace 5 kg},{SmolVLA\enspace 0.2 kg},{SmolVLA\enspace 5 kg}},
+yticklabel style={font=\fontsize{7}{8}\selectfont},
+xticklabel style={font=\fontsize{7}{8}\selectfont},
+xmajorgrids=true,grid style={gray!20,line width=0.3pt},
+axis line style={black!60,line width=0.4pt},
+tick style={black!60,line width=0.4pt},
+clip=false,
+title={(b) CS4: simulated Franka},title style={font=\bfseries\fontsize{8}{10}\selectfont,yshift=3pt}]
+\addplot[fill=Move,draw=white,line width=0.25pt] coordinates {(2.375224907578,7) (2.397032638320,6) (2.809233916023,4.5) (2.683320632884,3.5) (3.154913083123,2) (3.495832436539,1)};
+\addplot[fill=Pick,draw=white,line width=0.25pt] coordinates {(0.431903517002,7) (0.404987314144,6) (0.633111740984,4.5) (0.744477927090,3.5) (0.557659308235,2) (0.540776291907,1)};
+\addplot[fill=Carry,draw=white,line width=0.25pt] coordinates {(1.629111439343,7) (1.995231988497,6) (2.276059226729,4.5) (2.694857043362,3.5) (3.113369302217,2) (3.919537014832,1)};
+\addplot[fill=Place,draw=white,line width=0.25pt] coordinates {(0.453601552690,7) (0.448669236999,6) (0.388705811501,4.5) (0.395931197425,3.5) (0.601054279681,2) (0.321794610537,1)};
+\end{axis}
+\node[font=\fontsize{6.5}{8}\selectfont] at (90.5pt,-37pt) {Percentages: shares of each bar's total};
+\node[anchor=west,font=\fontsize{6.5}{8}\selectfont,xshift=2pt] at (85.10204773pt,-51.04109589pt) {$P_{\mathrm{fail}} = 4.89 \times 10^{-7}$};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (20.66902444pt,-51.04109589pt) {49\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{4.5}{5.5}\selectfont,scale=1.0025] at (45.09644005pt,-51.04109589pt) {9\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (63.03123366pt,-51.04109589pt) {33\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{4.5}{5.5}\selectfont] at (81.15484191pt,-51.04109589pt) {9\%};
+\node[anchor=west,font=\fontsize{6.5}{8}\selectfont,xshift=2pt] at (91.29920512pt,-68.02739726pt) {$P_{\mathrm{fail}} = 5.25 \times 10^{-7}$};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (20.85879363pt,-68.02739726pt) {46\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{4.5}{5.5}\selectfont,scale=0.9326] at (45.24175572pt,-68.02739726pt) {8\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (66.12827946pt,-68.02739726pt) {38\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{4.5}{5.5}\selectfont,scale=1.0461] at (87.39491993pt,-68.02739726pt) {9\%};
+\node[anchor=west,font=\fontsize{6.5}{8}\selectfont,xshift=2pt] at (106.28721498pt,-93.50684932pt) {$P_{\mathrm{fail}} = 6.11 \times 10^{-7}$};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (24.44573744pt,-93.50684932pt) {46\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{4.5}{5.5}\selectfont] at (54.40076455pt,-93.50684932pt) {10\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (79.71614653pt,-93.50684932pt) {37\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{4.5}{5.5}\selectfont,scale=0.8903] at (102.90472691pt,-93.50684932pt) {6\%};
+\node[anchor=west,font=\fontsize{6.5}{8}\selectfont,xshift=2pt] at (113.44848182pt,-110.49315068pt) {$P_{\mathrm{fail}} = 6.52 \times 10^{-7}$};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (23.35004974pt,-110.49315068pt) {41\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (53.17848913pt,-110.49315068pt) {11\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (83.10731748pt,-110.49315068pt) {41\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{4.5}{5.5}\selectfont,scale=0.9091] at (110.00311900pt,-110.49315068pt) {6\%};
+\node[anchor=west,font=\fontsize{6.5}{8}\selectfont,xshift=2pt] at (129.25829530pt,-135.97260274pt) {$P_{\mathrm{fail}} = 7.43 \times 10^{-7}$};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (27.45381096pt,-135.97260274pt) {42\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{4.5}{5.5}\selectfont] at (59.76033033pt,-135.97260274pt) {8\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (91.70533891pt,-135.97260274pt) {42\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{4.5}{5.5}\selectfont] at (124.02796720pt,-135.97260274pt) {8\%};
+\node[anchor=west,font=\fontsize{6.5}{8}\selectfont,xshift=2pt] at (144.06800039pt,-152.95890411pt) {$P_{\mathrm{fail}} = 8.28 \times 10^{-7}$};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (30.42046495pt,-152.95890411pt) {42\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{4.5}{5.5}\selectfont] at (65.54672360pt,-152.95890411pt) {7\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{6}{7}\selectfont] at (104.36002689pt,-152.95890411pt) {47\%};
+\node[inner sep=0pt,text=white,font=\bfseries\fontsize{4.5}{5.5}\selectfont,scale=0.7165] at (141.26776844pt,-152.95890411pt) {4\%};
+\node[align=center,font=\fontsize{6.5}{8}\selectfont] at (60pt,-188pt) {System failure probability per execution, $P_{\mathrm{fail}}$ ($\times 10^{-7}$)};
+\node[font=\fontsize{7}{8}\selectfont] at (60pt,-201pt) {Colors: skill-level contributions};
+\fill[Move] (-27pt,-216pt) rectangle ++(11pt,6pt);
+\node[anchor=west] at (-13pt,-213pt) {Move};
+\fill[Pick] (21pt,-216pt) rectangle ++(11pt,6pt);
+\node[anchor=west] at (35pt,-213pt) {Pick};
+\fill[Carry] (66pt,-216pt) rectangle ++(11pt,6pt);
+\node[anchor=west] at (80pt,-213pt) {Carry};
+\fill[Place] (115pt,-216pt) rectangle ++(11pt,6pt);
+\node[anchor=west] at (129pt,-213pt) {Place};
+\end{tikzpicture}\end{document}
