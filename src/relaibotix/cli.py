@@ -199,31 +199,12 @@ def _run_behavior(arguments: Sequence[str]) -> int:
     args = _behavior_parser().parse_args(arguments)
     analyzer = BehavioralAnalyzer()
     if args.config is not None:
+        from .experiments import configured_analyzer
         from .reliability import load_robot_config
 
-        robot_config = load_robot_config(args.config)
-        assumptions = robot_config.exposure_assumptions
-        from .behavioral import BehavioralThresholds
-
-        analyzer = BehavioralAnalyzer(
-            thresholds=BehavioralThresholds(
-                position_step=assumptions.position_step,
-                velocity_active=assumptions.velocity_active,
-                effort_active=assumptions.effort_active,
-                velocity_bands=assumptions.velocity_bands,
-                effort_bands=assumptions.effort_bands,
-            ),
-            component_features={
-                name: component.features
-                for name, component in robot_config.components.items()
-                if any(component.features.values())
-            },
-            component_references={
-                name: component.exposure_references
-                for name, component in robot_config.components.items()
-                if component.exposure_references
-            },
-        )
+        # Same construction as the experiment runner, so multipliers and
+        # reference fractions from the configuration are never ignored.
+        analyzer = configured_analyzer(load_robot_config(args.config))
     result = analyzer.analyze_h5(
         args.input,
         skill_labels_dataset=args.skill_labels,

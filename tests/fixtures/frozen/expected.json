@@ -1,0 +1,29 @@
+{
+  "so_real_act": {
+    "robot_config": "configs/robots/so_arm.json",
+    "exposure_model": "additive_normalized",
+    "failure_probability": 5.611680967766552e-07,
+    "mttf_hours": 11431.327094196931,
+    "skill_failure_probabilities": {
+      "Move": 8.04e-08,
+      "Pick": 2.05e-08,
+      "Carry": 2.4e-08,
+      "Place": 2.05e-08,
+      "Stack": 2.99e-08
+    },
+    "source": "artifacts/final_results_probability_frozen (thesis tables)"
+  },
+  "sim_bottle_mass50_pi05": {
+    "robot_config": "configs/robots/franka.json",
+    "exposure_model": "additive_normalized",
+    "failure_probability": 6.518586800760917e-07,
+    "mttf_hours": 9596.251612279895,
+    "skill_failure_probabilities": {
+      "Move": 2.683e-07,
+      "Pick": 7.44e-08,
+      "Carry": 2.695e-07,
+      "Place": 3.96e-08
+    },
+    "source": "artifacts/final_results_probability_frozen (thesis tables)"
+  }
+}

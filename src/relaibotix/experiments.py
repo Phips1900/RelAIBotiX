@@ -166,8 +166,15 @@ def load_experiment_manifest(
 
 def configured_analyzer(
     config: RobotConfig,
-    skill_names: Mapping[int, str],
+    skill_names: Mapping[int, str] | None = None,
 ) -> BehavioralAnalyzer:
+    """Build the behavioral analyzer from a robot configuration.
+
+    Every entry point (CLI, experiment runner, GUI) uses this function so that
+    thresholds, references, multipliers and optional mechanisms always match
+    the configuration that the reliability step later checks against.
+    """
+
     assumptions = config.exposure_assumptions
     return BehavioralAnalyzer(
         thresholds=BehavioralThresholds(
@@ -194,6 +201,7 @@ def configured_analyzer(
         ),
         normalized_product_window_seconds=assumptions.normalized_product_window_seconds,
         skill_names=skill_names,
+        gear_fatigue=config.gear_fatigue_parameters or None,
     )
 
 

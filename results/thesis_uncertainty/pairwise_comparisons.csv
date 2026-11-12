@@ -1,0 +1,145 @@
+kind,group,a,b,a_policy,b_policy,a_runs,b_runs,metric,ratio_a_over_b,ratio_low,ratio_high,difference_supported,individual_intervals_overlap
+policy,LIBERO-Goal,libero_goal_pi05,libero_goal_pi0fast,π0.5,π0-FAST,100,100,p_sys,0.7689243025083604,0.6815529980796778,0.869310979928503,True,False
+policy,LIBERO-Goal,libero_goal_pi05,libero_goal_pi0fast,π0.5,π0-FAST,100,100,mttf_h,0.9174087751417555,0.8823744234845265,0.9566898416346031,True,False
+policy,LIBERO-Goal,libero_goal_pi05,libero_goal_pi0fast,π0.5,π0-FAST,100,100,mean_duration_s,0.7054178814382895,0.617870099478653,0.8152223348778695,True,False
+policy,LIBERO-Goal,libero_goal_pi05,libero_goal_pi0fast,π0.5,π0-FAST,100,100,hazard_rate_per_s,1.0900266675131434,1.0452708760231215,1.1333057822965518,True,False
+policy,LIBERO-Object,libero_object_act,libero_object_smolvla,ACT,SmolVLA,100,100,p_sys,1.1417620719277075,1.0684203711964455,1.21883238557055,True,False
+policy,LIBERO-Object,libero_object_act,libero_object_smolvla,ACT,SmolVLA,100,100,mttf_h,1.3436030846473754,1.2743576613185883,1.4140674480361632,True,False
+policy,LIBERO-Object,libero_object_act,libero_object_smolvla,ACT,SmolVLA,100,100,mean_duration_s,1.5340751958912227,1.41123062077454,1.660784166530684,True,False
+policy,LIBERO-Object,libero_object_act,libero_object_smolvla,ACT,SmolVLA,100,100,hazard_rate_per_s,0.7442673442512703,0.7071797808330351,0.7847089777142598,True,False
+policy,LIBERO-Object,libero_object_act,libero_object_pi05,ACT,π0.5,100,100,p_sys,1.2624207598599824,1.1950863295435699,1.3321433661013125,True,False
+policy,LIBERO-Object,libero_object_act,libero_object_pi05,ACT,π0.5,100,100,mttf_h,1.3836420522062076,1.3132797604349797,1.451893198466158,True,False
+policy,LIBERO-Object,libero_object_act,libero_object_pi05,ACT,π0.5,100,100,mean_duration_s,1.7467386414754837,1.6340479244097785,1.850364934739093,True,False
+policy,LIBERO-Object,libero_object_act,libero_object_pi05,ACT,π0.5,100,100,hazard_rate_per_s,0.7227301955108784,0.6887558338170903,0.7614522912018747,True,False
+policy,LIBERO-Object,libero_object_act,libero_object_pi0fast,ACT,π0-FAST,100,100,p_sys,0.9093361988232999,0.8427916797229945,0.9839139143676725,True,True
+policy,LIBERO-Object,libero_object_act,libero_object_pi0fast,ACT,π0-FAST,100,100,mttf_h,1.2976542221665222,1.2281326187942683,1.3694323153937351,True,False
+policy,LIBERO-Object,libero_object_act,libero_object_pi0fast,ACT,π0-FAST,100,100,mean_duration_s,1.1800040518638575,1.0786873206851617,1.2838012260122973,True,False
+policy,LIBERO-Object,libero_object_act,libero_object_pi0fast,ACT,π0-FAST,100,100,hazard_rate_per_s,0.7706212511617834,0.730229531420999,0.8142442488051144,True,False
+policy,LIBERO-Object,libero_object_smolvla,libero_object_pi05,SmolVLA,π0.5,100,100,p_sys,1.1056776108603428,1.048371723079788,1.163197655751626,True,False
+policy,LIBERO-Object,libero_object_smolvla,libero_object_pi05,SmolVLA,π0.5,100,100,mttf_h,1.0297996990453027,1.0074331776579466,1.0524627879987594,True,True
+policy,LIBERO-Object,libero_object_smolvla,libero_object_pi05,SmolVLA,π0.5,100,100,mean_duration_s,1.138626480731744,1.0729433487561508,1.2073095740426842,True,False
+policy,LIBERO-Object,libero_object_smolvla,libero_object_pi05,SmolVLA,π0.5,100,100,hazard_rate_per_s,0.971062617610802,0.9501523468858672,0.9926216625759188,True,True
+policy,LIBERO-Object,libero_object_smolvla,libero_object_pi0fast,SmolVLA,π0-FAST,100,100,p_sys,0.7964323051018951,0.7377532948740595,0.8589844814765809,True,False
+policy,LIBERO-Object,libero_object_smolvla,libero_object_pi0fast,SmolVLA,π0-FAST,100,100,mttf_h,0.9658017587143956,0.9381771309516549,0.9937307515695215,True,True
+policy,LIBERO-Object,libero_object_smolvla,libero_object_pi0fast,SmolVLA,π0-FAST,100,100,mean_duration_s,0.7691957050243112,0.7089804529086857,0.8356104442256872,True,False
+policy,LIBERO-Object,libero_object_smolvla,libero_object_pi0fast,SmolVLA,π0-FAST,100,100,hazard_rate_per_s,1.0354091941747425,1.0063088222676735,1.0658968219508882,True,True
+policy,LIBERO-Object,libero_object_pi05,libero_object_pi0fast,π0.5,π0-FAST,100,100,p_sys,0.7203115060656609,0.6775969794317114,0.7674575691264909,True,False
+policy,LIBERO-Object,libero_object_pi05,libero_object_pi0fast,π0.5,π0-FAST,100,100,mttf_h,0.9378539920042337,0.9158572655584168,0.9597411378036915,True,False
+policy,LIBERO-Object,libero_object_pi05,libero_object_pi0fast,π0.5,π0-FAST,100,100,mean_duration_s,0.6755470016207455,0.6343258484608135,0.7214010893161915,True,False
+policy,LIBERO-Object,libero_object_pi05,libero_object_pi0fast,π0.5,π0-FAST,100,100,hazard_rate_per_s,1.0662640857520171,1.0419476561070873,1.0918732435394078,True,False
+policy,LIBERO-Spatial,libero_spatial_pi05,libero_spatial_pi0fast,π0.5,π0-FAST,100,100,p_sys,0.7026270817338652,0.6425552386621523,0.7745982430487426,True,False
+policy,LIBERO-Spatial,libero_spatial_pi05,libero_spatial_pi0fast,π0.5,π0-FAST,100,100,mttf_h,0.9026032462069533,0.8786701287605013,0.9245045435132945,True,False
+policy,LIBERO-Spatial,libero_spatial_pi05,libero_spatial_pi0fast,π0.5,π0-FAST,100,100,mean_duration_s,0.6341934679631014,0.5737783696130894,0.7064655067214517,True,False
+policy,LIBERO-Spatial,libero_spatial_pi05,libero_spatial_pi0fast,π0.5,π0-FAST,100,100,hazard_rate_per_s,1.1079065257334777,1.0816604717192195,1.1380835676577479,True,False
+policy,Physical bottle 125 g,real_bottle_empty_act,real_bottle_empty_pi05,ACT,π0.5,106,102,p_sys,1.0954145157800823,1.06592459576683,1.1240390316975022,True,False
+policy,Physical bottle 125 g,real_bottle_empty_act,real_bottle_empty_pi05,ACT,π0.5,106,102,mttf_h,0.9942150934414669,0.9901626068500425,0.9977331790276952,True,False
+policy,Physical bottle 125 g,real_bottle_empty_act,real_bottle_empty_pi05,ACT,π0.5,106,102,mean_duration_s,1.0890776634737616,1.0595595095221952,1.1184860157493262,True,False
+policy,Physical bottle 125 g,real_bottle_empty_act,real_bottle_empty_pi05,ACT,π0.5,106,102,hazard_rate_per_s,1.0058185495110685,1.0022719486044922,1.0099351107605485,True,False
+policy,Physical bottle 125 g,real_bottle_empty_act,real_bottle_empty_smolvla,ACT,SmolVLA,106,101,p_sys,1.0804753474899236,1.053513733578658,1.107635349786497,True,False
+policy,Physical bottle 125 g,real_bottle_empty_act,real_bottle_empty_smolvla,ACT,SmolVLA,106,101,mttf_h,0.9956223513434107,0.9922643345992085,0.9990783492281252,True,True
+policy,Physical bottle 125 g,real_bottle_empty_act,real_bottle_empty_smolvla,ACT,SmolVLA,106,101,mean_duration_s,1.0757454233944694,1.048831730821469,1.1023281518208368,True,False
+policy,Physical bottle 125 g,real_bottle_empty_act,real_bottle_empty_smolvla,ACT,SmolVLA,106,101,hazard_rate_per_s,1.0043968805189325,1.0009224832303354,1.0077959593683234,True,True
+policy,Physical bottle 125 g,real_bottle_empty_pi05,real_bottle_empty_smolvla,π0.5,SmolVLA,102,101,p_sys,0.9863620866120072,0.9604376393547831,1.0117447832604198,False,True
+policy,Physical bottle 125 g,real_bottle_empty_pi05,real_bottle_empty_smolvla,π0.5,SmolVLA,102,101,mttf_h,1.0014154461255187,0.9971081575096984,1.0060139189798936,False,True
+policy,Physical bottle 125 g,real_bottle_empty_pi05,real_bottle_empty_smolvla,π0.5,SmolVLA,102,101,mean_duration_s,0.9877582283372088,0.9610434881521502,1.014412584604948,False,True
+policy,Physical bottle 125 g,real_bottle_empty_pi05,real_bottle_empty_smolvla,π0.5,SmolVLA,102,101,hazard_rate_per_s,0.998586555206377,0.9940220387444212,1.0029002313870983,False,True
+policy,Physical bottle 547 g,real_bottle_full_act,real_bottle_full_pi05,ACT,π0.5,111,107,p_sys,1.0919463575446482,1.0723014875413597,1.1119197484584367,True,False
+policy,Physical bottle 547 g,real_bottle_full_act,real_bottle_full_pi05,ACT,π0.5,111,107,mttf_h,0.9854388694258135,0.9823491525472164,0.9886676665569467,True,False
+policy,Physical bottle 547 g,real_bottle_full_act,real_bottle_full_pi05,ACT,π0.5,111,107,mean_duration_s,1.0760464031849974,1.0572615210382728,1.0950613815686612,True,False
+policy,Physical bottle 547 g,real_bottle_full_act,real_bottle_full_pi05,ACT,π0.5,111,107,hazard_rate_per_s,1.0147762720200433,1.011462211938389,1.017967980214242,True,False
+policy,Physical bottle 547 g,real_bottle_full_act,real_bottle_full_smolvla,ACT,SmolVLA,111,106,p_sys,0.9462101494613702,0.9239838211962389,0.9681856665086125,True,False
+policy,Physical bottle 547 g,real_bottle_full_act,real_bottle_full_smolvla,ACT,SmolVLA,111,106,mttf_h,0.9769817445479421,0.9739795011353297,0.9800399251286193,True,False
+policy,Physical bottle 547 g,real_bottle_full_act,real_bottle_full_smolvla,ACT,SmolVLA,111,106,mean_duration_s,0.924430032347611,0.9023915665083952,0.9464298748158877,True,False
+policy,Physical bottle 547 g,real_bottle_full_act,real_bottle_full_smolvla,ACT,SmolVLA,111,106,hazard_rate_per_s,1.023560590149206,1.0203666040640436,1.0267156653034613,True,False
+policy,Physical bottle 547 g,real_bottle_full_pi05,real_bottle_full_smolvla,π0.5,SmolVLA,107,106,p_sys,0.8665353777900037,0.8441342892732591,0.8895327586907342,True,False
+policy,Physical bottle 547 g,real_bottle_full_pi05,real_bottle_full_smolvla,π0.5,SmolVLA,107,106,mttf_h,0.9914179101918325,0.9874982645294396,0.9953024605607006,True,False
+policy,Physical bottle 547 g,real_bottle_full_pi05,real_bottle_full_smolvla,π0.5,SmolVLA,107,106,mean_duration_s,0.8590986686181785,0.8372814088641165,0.8809979732276108,True,False
+policy,Physical bottle 547 g,real_bottle_full_pi05,real_bottle_full_smolvla,π0.5,SmolVLA,107,106,hazard_rate_per_s,1.0086564086797933,1.0047197417812592,1.012660039604158,True,False
+policy,Physical sorting,real_sorting_act,real_sorting_pi05,ACT,π0.5,99,92,p_sys,1.205234221894295,1.1709054025016796,1.244570266987883,True,False
+policy,Physical sorting,real_sorting_act,real_sorting_pi05,ACT,π0.5,99,92,mttf_h,0.990072789117052,0.9854793614702211,0.9944455198677036,True,False
+policy,Physical sorting,real_sorting_act,real_sorting_pi05,ACT,π0.5,99,92,mean_duration_s,1.193269693940112,1.1582482910433523,1.2348601686566771,True,False
+policy,Physical sorting,real_sorting_act,real_sorting_pi05,ACT,π0.5,99,92,hazard_rate_per_s,1.0100266754573117,1.0055854413348848,1.0147345251949078,True,False
+policy,Physical sorting,real_sorting_act,real_sorting_smolvla,ACT,SmolVLA,99,96,p_sys,1.1082400289222456,1.083080699828752,1.1343760969328143,True,False
+policy,Physical sorting,real_sorting_act,real_sorting_smolvla,ACT,SmolVLA,99,96,mttf_h,0.9865690359627706,0.9821258370728928,0.9911062131245415,True,False
+policy,Physical sorting,real_sorting_act,real_sorting_smolvla,ACT,SmolVLA,99,96,mean_duration_s,1.093355340304495,1.0678946045148354,1.1204736809106164,True,False
+policy,Physical sorting,real_sorting_act,real_sorting_smolvla,ACT,SmolVLA,99,96,hazard_rate_per_s,1.0136137704450279,1.0089735488682439,1.0181994387542752,True,False
+policy,Physical sorting,real_sorting_pi05,real_sorting_smolvla,π0.5,SmolVLA,92,96,p_sys,0.9195225366073648,0.8893880775164901,0.950233923776025,True,False
+policy,Physical sorting,real_sorting_pi05,real_sorting_smolvla,π0.5,SmolVLA,92,96,mttf_h,0.9964611155939291,0.9918273447977496,1.0010569749468374,False,True
+policy,Physical sorting,real_sorting_pi05,real_sorting_smolvla,π0.5,SmolVLA,92,96,mean_duration_s,0.9162684226851475,0.8852278271011361,0.9472825517263408,True,False
+policy,Physical sorting,real_sorting_pi05,real_sorting_smolvla,π0.5,SmolVLA,92,96,hazard_rate_per_s,1.0035514853962564,0.9989441611140476,1.0082400358400279,False,True
+policy,SO-101 stacking,so_real_act,so_real_smolvla,ACT,SmolVLA,10,10,p_sys,0.9673798598263282,0.795442556384743,1.1744524689194265,False,True
+policy,SO-101 stacking,so_real_act,so_real_smolvla,ACT,SmolVLA,10,10,mttf_h,0.9376797055329783,0.8467485127236106,1.0511349954247373,False,True
+policy,SO-101 stacking,so_real_act,so_real_smolvla,ACT,SmolVLA,10,10,mean_duration_s,0.9070924422006451,0.7670653083026584,1.0591364949420594,False,True
+policy,SO-101 stacking,so_real_act,so_real_smolvla,ACT,SmolVLA,10,10,hazard_rate_per_s,1.0664622642863426,0.9513529409776073,1.1809882073900908,False,True
+policy,Simulated bottle 0.2 kg,sim_bottle_mass02_act,sim_bottle_mass02_pi05,ACT,π0.5,92,68,p_sys,0.8006800041183467,0.7754903935657991,0.8284159398163821,True,False
+policy,Simulated bottle 0.2 kg,sim_bottle_mass02_act,sim_bottle_mass02_pi05,ACT,π0.5,92,68,mttf_h,1.0311772240109809,1.0223016166097096,1.039619319988709,True,False
+policy,Simulated bottle 0.2 kg,sim_bottle_mass02_act,sim_bottle_mass02_pi05,ACT,π0.5,92,68,mean_duration_s,0.8256429522866219,0.7981019679028244,0.8559739663553869,True,False
+policy,Simulated bottle 0.2 kg,sim_bottle_mass02_act,sim_bottle_mass02_pi05,ACT,π0.5,92,68,hazard_rate_per_s,0.9697654438893468,0.9618905861599342,0.9781849288365903,True,False
+policy,Simulated bottle 0.2 kg,sim_bottle_mass02_act,sim_bottle_mass02_smolvla,ACT,SmolVLA,92,73,p_sys,0.6583875141740708,0.6303673929550738,0.6860229314840373,True,False
+policy,Simulated bottle 0.2 kg,sim_bottle_mass02_act,sim_bottle_mass02_smolvla,ACT,SmolVLA,92,73,mttf_h,1.1499575434973701,1.1414978630962782,1.1585977841153179,True,False
+policy,Simulated bottle 0.2 kg,sim_bottle_mass02_act,sim_bottle_mass02_smolvla,ACT,SmolVLA,92,73,mean_duration_s,0.7571176248205476,0.7232357590349939,0.7907699632370336,True,False
+policy,Simulated bottle 0.2 kg,sim_bottle_mass02_act,sim_bottle_mass02_smolvla,ACT,SmolVLA,92,73,hazard_rate_per_s,0.8695973948963639,0.8631123770354903,0.8760420195240736,True,False
+policy,Simulated bottle 0.2 kg,sim_bottle_mass02_pi05,sim_bottle_mass02_smolvla,π0.5,SmolVLA,68,73,p_sys,0.8222854458555405,0.7810492468033061,0.8627971726182452,True,False
+policy,Simulated bottle 0.2 kg,sim_bottle_mass02_pi05,sim_bottle_mass02_smolvla,π0.5,SmolVLA,68,73,mttf_h,1.1151890448320496,1.106379840674452,1.1251238605333993,True,False
+policy,Simulated bottle 0.2 kg,sim_bottle_mass02_pi05,sim_bottle_mass02_smolvla,π0.5,SmolVLA,68,73,mean_duration_s,0.9170036790403248,0.8686046762101554,0.966777977923777,True,False
+policy,Simulated bottle 0.2 kg,sim_bottle_mass02_pi05,sim_bottle_mass02_smolvla,π0.5,SmolVLA,68,73,hazard_rate_per_s,0.8967089932682604,0.8887910748266525,0.9038487730887159,True,False
+policy,Simulated bottle 5 kg,sim_bottle_mass50_act,sim_bottle_mass50_pi05,ACT,π0.5,63,36,p_sys,0.8047635688991779,0.7725976449328409,0.8439517143613683,True,False
+policy,Simulated bottle 5 kg,sim_bottle_mass50_act,sim_bottle_mass50_pi05,ACT,π0.5,63,36,mttf_h,1.028256785569135,1.0180097555435654,1.0373315007474486,True,False
+policy,Simulated bottle 5 kg,sim_bottle_mass50_act,sim_bottle_mass50_pi05,ACT,π0.5,63,36,mean_duration_s,0.8275035683448166,0.7904772311769824,0.8724723839562378,True,False
+policy,Simulated bottle 5 kg,sim_bottle_mass50_act,sim_bottle_mass50_pi05,ACT,π0.5,63,36,hazard_rate_per_s,0.9725197566324413,0.9640120181867587,0.982308900532848,True,False
+policy,Simulated bottle 5 kg,sim_bottle_mass50_act,sim_bottle_mass50_smolvla,ACT,SmolVLA,63,53,p_sys,0.6337229979607376,0.6109456329428286,0.6594781469880907,True,False
+policy,Simulated bottle 5 kg,sim_bottle_mass50_act,sim_bottle_mass50_smolvla,ACT,SmolVLA,63,53,mttf_h,1.1058609913998356,1.0973784228871308,1.1145070969008628,True,False
+policy,Simulated bottle 5 kg,sim_bottle_mass50_act,sim_bottle_mass50_smolvla,ACT,SmolVLA,63,53,mean_duration_s,0.7008094753784104,0.6716225093473438,0.731481241264555,True,False
+policy,Simulated bottle 5 kg,sim_bottle_mass50_act,sim_bottle_mass50_smolvla,ACT,SmolVLA,63,53,hazard_rate_per_s,0.9042728733348695,0.8972577215643419,0.9112627565306652,True,False
+policy,Simulated bottle 5 kg,sim_bottle_mass50_pi05,sim_bottle_mass50_smolvla,π0.5,SmolVLA,36,53,p_sys,0.7874648188008764,0.7456433339809665,0.8288850876690774,True,False
+policy,Simulated bottle 5 kg,sim_bottle_mass50_pi05,sim_bottle_mass50_smolvla,π0.5,SmolVLA,36,53,mttf_h,1.0754716204354997,1.0645035226721338,1.0869526208852125,True,False
+policy,Simulated bottle 5 kg,sim_bottle_mass50_pi05,sim_bottle_mass50_smolvla,π0.5,SmolVLA,36,53,mean_duration_s,0.8468960161467081,0.7971500481707786,0.8987203764467061,True,False
+policy,Simulated bottle 5 kg,sim_bottle_mass50_pi05,sim_bottle_mass50_smolvla,π0.5,SmolVLA,36,53,hazard_rate_per_s,0.929824681882154,0.9200033593221174,0.9394051213083043,True,False
+policy,Simulated sorting,sim_sorting_act,sim_sorting_pi05,ACT,π0.5,100,100,p_sys,0.7403413671673552,0.6834445162559939,0.8052098143626994,True,False
+policy,Simulated sorting,sim_sorting_act,sim_sorting_pi05,ACT,π0.5,100,100,mttf_h,1.079376827328634,1.0678023759071795,1.092747944206762,True,False
+policy,Simulated sorting,sim_sorting_act,sim_sorting_pi05,ACT,π0.5,100,100,mean_duration_s,0.7991072636277559,0.7353926022063596,0.874127313310818,True,False
+policy,Simulated sorting,sim_sorting_act,sim_sorting_pi05,ACT,π0.5,100,100,hazard_rate_per_s,0.9264605652642707,0.9151241798521628,0.9365029514827422,True,False
+policy,Simulated sorting,sim_sorting_act,sim_sorting_smolvla,ACT,SmolVLA,100,97,p_sys,0.7088471868601585,0.6511423153783074,0.7732570547816578,True,False
+policy,Simulated sorting,sim_sorting_act,sim_sorting_smolvla,ACT,SmolVLA,100,97,mttf_h,1.2259411797136825,1.214199905253566,1.2368027620317605,True,False
+policy,Simulated sorting,sim_sorting_act,sim_sorting_smolvla,ACT,SmolVLA,100,97,mean_duration_s,0.8690049132597355,0.8007494567701204,0.9469872728876862,True,False
+policy,Simulated sorting,sim_sorting_act,sim_sorting_smolvla,ACT,SmolVLA,100,97,hazard_rate_per_s,0.8156998608916868,0.8085363885134987,0.8235876551801382,True,False
+policy,Simulated sorting,sim_sorting_pi05,sim_sorting_smolvla,π0.5,SmolVLA,100,97,p_sys,0.9574599209177008,0.873307262364536,1.0516021660751755,False,True
+policy,Simulated sorting,sim_sorting_pi05,sim_sorting_smolvla,π0.5,SmolVLA,100,97,mttf_h,1.1357860838533869,1.1234222935804812,1.1465604022120959,True,False
+policy,Simulated sorting,sim_sorting_pi05,sim_sorting_smolvla,π0.5,SmolVLA,100,97,mean_duration_s,1.0874696712362004,0.9873499642054455,1.1991894360977378,False,True
+policy,Simulated sorting,sim_sorting_pi05,sim_sorting_smolvla,π0.5,SmolVLA,100,97,hazard_rate_per_s,0.8804474701618954,0.8721738373215182,0.890137241798399,True,False
+policy,Stretch pick-and-place,mobile_pick_place_act,mobile_pick_place_pi05,ACT,π0.5,100,100,p_sys,0.7409599806273177,0.7109650674406813,0.7748143932255641,True,False
+policy,Stretch pick-and-place,mobile_pick_place_act,mobile_pick_place_pi05,ACT,π0.5,100,100,mttf_h,0.9995208619574235,0.9917067740166915,1.0079998485683779,False,True
+policy,Stretch pick-and-place,mobile_pick_place_act,mobile_pick_place_pi05,ACT,π0.5,100,100,mean_duration_s,0.7406047614704004,0.7070690317934538,0.7794264971614234,True,False
+policy,Stretch pick-and-place,mobile_pick_place_act,mobile_pick_place_pi05,ACT,π0.5,100,100,hazard_rate_per_s,1.0004796339092015,0.9920638895832466,1.0083628700287817,False,True
+policy,Stretch pick-and-place,mobile_pick_place_act,mobile_pick_place_smolvla,ACT,SmolVLA,100,100,p_sys,0.7223918122131372,0.6908622302937837,0.7583340620085708,True,False
+policy,Stretch pick-and-place,mobile_pick_place_act,mobile_pick_place_smolvla,ACT,SmolVLA,100,100,mttf_h,1.0469378370097349,1.038854944466122,1.054869215240971,True,False
+policy,Stretch pick-and-place,mobile_pick_place_act,mobile_pick_place_smolvla,ACT,SmolVLA,100,100,mean_duration_s,0.756299194262028,0.719043968680861,0.7986425446072755,True,False
+policy,Stretch pick-and-place,mobile_pick_place_act,mobile_pick_place_smolvla,ACT,SmolVLA,100,100,hazard_rate_per_s,0.95516670874947,0.9479849594649732,0.9625984770779563,True,False
+policy,Stretch pick-and-place,mobile_pick_place_pi05,mobile_pick_place_smolvla,π0.5,SmolVLA,100,100,p_sys,0.9749403896301388,0.9202692569016323,1.0328175280049912,False,True
+policy,Stretch pick-and-place,mobile_pick_place_pi05,mobile_pick_place_smolvla,π0.5,SmolVLA,100,100,mttf_h,1.0474397052198108,1.0359131447532357,1.0580923698252647,True,False
+policy,Stretch pick-and-place,mobile_pick_place_pi05,mobile_pick_place_smolvla,π0.5,SmolVLA,100,100,mean_duration_s,1.0211913744119976,0.955704744171895,1.0904261673474702,False,True
+policy,Stretch pick-and-place,mobile_pick_place_pi05,mobile_pick_place_smolvla,π0.5,SmolVLA,100,100,hazard_rate_per_s,0.9547087980365188,0.945096955862698,0.9653318214376841,True,False
+payload,Physical bottle 125 g vs Physical bottle 547 g,real_bottle_empty_act,real_bottle_full_act,ACT,ACT,106,111,p_sys,1.0314100787239575,1.0121177672281898,1.0506452304901823,True,False
+payload,Physical bottle 125 g vs Physical bottle 547 g,real_bottle_empty_act,real_bottle_full_act,ACT,ACT,106,111,mttf_h,1.01867964500777,1.016284045431578,1.0209449407882507,True,False
+payload,Physical bottle 125 g vs Physical bottle 547 g,real_bottle_empty_act,real_bottle_full_act,ACT,ACT,106,111,mean_duration_s,1.0506764617034179,1.0308552451070556,1.0710039570379835,True,False
+payload,Physical bottle 125 g vs Physical bottle 547 g,real_bottle_empty_act,real_bottle_full_act,ACT,ACT,106,111,hazard_rate_per_s,0.9816628775063404,0.9794847387264275,0.9839768689342114,True,False
+payload,Physical bottle 125 g vs Physical bottle 547 g,real_bottle_empty_pi05,real_bottle_full_pi05,π0.5,π0.5,102,107,p_sys,1.0281445629697783,1.004206563563956,1.0540261110683111,True,True
+payload,Physical bottle 125 g vs Physical bottle 547 g,real_bottle_empty_pi05,real_bottle_full_pi05,π0.5,π0.5,102,107,mttf_h,1.009687465323766,1.0052448170561121,1.0141893773710904,True,False
+payload,Physical bottle 125 g vs Physical bottle 547 g,real_bottle_empty_pi05,real_bottle_full_pi05,π0.5,π0.5,102,107,mean_duration_s,1.0381046875215256,1.0132113779571486,1.064381658427594,True,False
+payload,Physical bottle 125 g vs Physical bottle 547 g,real_bottle_empty_pi05,real_bottle_full_pi05,π0.5,π0.5,102,107,hazard_rate_per_s,0.990405471941826,0.9860091344965654,0.9947825460834655,True,False
+payload,Physical bottle 125 g vs Physical bottle 547 g,real_bottle_empty_smolvla,real_bottle_full_smolvla,SmolVLA,SmolVLA,101,106,p_sys,0.9032419730931999,0.8789516465270972,0.9281320435418369,True,False
+payload,Physical bottle 125 g vs Physical bottle 547 g,real_bottle_empty_smolvla,real_bottle_full_smolvla,SmolVLA,SmolVLA,101,106,mttf_h,0.9996073464725719,0.9954535153022548,1.0040789638461745,False,True
+payload,Physical bottle 125 g vs Physical bottle 547 g,real_bottle_empty_smolvla,real_bottle_full_smolvla,SmolVLA,SmolVLA,101,106,mean_duration_s,0.9028872950391372,0.8776743563787439,0.9284566715354998,True,False
+payload,Physical bottle 125 g vs Physical bottle 547 g,real_bottle_empty_smolvla,real_bottle_full_smolvla,SmolVLA,SmolVLA,101,106,hazard_rate_per_s,1.0003928264978492,0.9959376231048853,1.0045672690532115,False,True
+payload,Simulated bottle 0.2 kg vs Simulated bottle 5 kg,sim_bottle_mass02_act,sim_bottle_mass50_act,ACT,ACT,92,63,p_sys,0.9321225483061892,0.9075617013304176,0.9564892386964672,True,False
+payload,Simulated bottle 0.2 kg vs Simulated bottle 5 kg,sim_bottle_mass02_act,sim_bottle_mass50_act,ACT,ACT,92,63,mttf_h,1.0678062370929928,1.060065276273061,1.0757259902489553,True,False
+payload,Simulated bottle 0.2 kg vs Simulated bottle 5 kg,sim_bottle_mass02_act,sim_bottle_mass50_act,ACT,ACT,92,63,mean_duration_s,0.9953262721279905,0.9675972791822389,1.0234082113226235,False,True
+payload,Simulated bottle 0.2 kg vs Simulated bottle 5 kg,sim_bottle_mass02_act,sim_bottle_mass50_act,ACT,ACT,92,63,hazard_rate_per_s,0.9364994920844673,0.9296047675602066,0.9433381261701598,True,False
+payload,Simulated bottle 0.2 kg vs Simulated bottle 5 kg,sim_bottle_mass02_pi05,sim_bottle_mass50_pi05,π0.5,π0.5,68,36,p_sys,0.9368764859468239,0.8939631361382349,0.9847907089720157,True,True
+payload,Simulated bottle 0.2 kg vs Simulated bottle 5 kg,sim_bottle_mass02_pi05,sim_bottle_mass50_pi05,π0.5,π0.5,68,36,mttf_h,1.0647820601516913,1.054546823070891,1.0754192826463913,True,False
+payload,Simulated bottle 0.2 kg vs Simulated bottle 5 kg,sim_bottle_mass02_pi05,sim_bottle_mass50_pi05,π0.5,π0.5,68,36,mean_duration_s,0.9975692756441419,0.9462863392481349,1.0530471041864184,False,True
+payload,Simulated bottle 0.2 kg vs Simulated bottle 5 kg,sim_bottle_mass02_pi05,sim_bottle_mass50_pi05,π0.5,π0.5,68,36,hazard_rate_per_s,0.939159323388215,0.9298698670928448,0.9482746356574357,True,False
+payload,Simulated bottle 0.2 kg vs Simulated bottle 5 kg,sim_bottle_mass02_smolvla,sim_bottle_mass50_smolvla,SmolVLA,SmolVLA,73,53,p_sys,0.8972033689314829,0.8531147134050278,0.9460076108355588,True,False
+payload,Simulated bottle 0.2 kg vs Simulated bottle 5 kg,sim_bottle_mass02_smolvla,sim_bottle_mass50_smolvla,SmolVLA,SmolVLA,73,53,mttf_h,1.0268598790032506,1.0197082580261259,1.0347736585439147,True,False
+payload,Simulated bottle 0.2 kg vs Simulated bottle 5 kg,sim_bottle_mass02_smolvla,sim_bottle_mass50_smolvla,SmolVLA,SmolVLA,73,53,mean_duration_s,0.9213021328960554,0.8724521459999767,0.9744260962321413,True,False
+payload,Simulated bottle 0.2 kg vs Simulated bottle 5 kg,sim_bottle_mass02_smolvla,sim_bottle_mass50_smolvla,SmolVLA,SmolVLA,73,53,hazard_rate_per_s,0.9738427133682849,0.9663949219767025,0.9806726550231535,True,False

@@ -50,6 +50,54 @@ in the repeated-operation model; modeled failures are absorbing. Component
 sensitivity multiplies one nominal component probability by ten while holding all
 other assumptions fixed.
 
+## Optional gear-fatigue mechanism
+
+This mechanism is off by default. Without it, and with a share of zero, every
+result is identical to the published model.
+
+A measured joint can declare a second, load-dependent failure mechanism:
+
+```json
+"failure_mechanisms": {
+  "gear_fatigue": {
+    "share": 0.25,
+    "rated_torque_fraction": 0.5,
+    "rated_speed_fraction": 1.0,
+    "exponent": 3.0,
+    "reference_rate": 1.0
+  }
+}
+```
+
+The joint then becomes an OR gate `loss_of_<joint>` over two basic events. The
+nominal rate is split between them:
+
+\[
+\lambda_{\mathrm{time}}=(1-\alpha)\lambda_{j,0},\qquad
+\lambda_{\mathrm{fatigue}}=\alpha\lambda_{j,0}/r_{\mathrm{ref}}.
+\]
+
+The operating-time event uses the additive exposure above. The fatigue event
+uses the reducer load-life law (Harmonic Drive rated-life formula, ISO 281
+bearing life):
+
+\[
+F_{j,k}=\sum_{i}\left(\frac{|\tau_{j,i}|}{\tau_{\mathrm{rated}}}\right)^{m}
+\frac{|q_{j,i+1}-q_{j,i}|}{\dot q_{\mathrm{rated}}},
+\]
+
+so one second at rated torque and rated speed equals one equivalent second. A
+stationary joint accumulates no fatigue exposure; its operating-time event is
+unchanged. `rated_torque` and `rated_speed` can also be given as absolute
+values. `reference_rate` sets the calibration point: with 1.0 the nominal rate
+is reached at rated conditions, with a smaller value at a lighter operating
+point. Joints with this mechanism cannot use redundancy. The mechanism needs
+logged torque, so it is not applicable to LIBERO and SO-101 recordings.
+
+`relaibotix.reliability.config.with_gear_fatigue(config, share=...)` adds the
+mechanism to all measured joints in memory for parameter sweeps;
+`scripts/thesis/fatigue_sweep.py` runs the sweep over a manifest.
+
 ## Nominal one-minute component probabilities
 
 | Platform/component | Probability per minute | Derivation |

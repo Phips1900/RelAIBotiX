@@ -91,3 +91,12 @@ datasets/
 /src/relaibotix/skilldetector/datasets/panda_D_train.h5
 /src/relaibotix/skilldetector/tb_logs/panda_X/version_0/hparams.yaml
 /datasets/data.h5
+
+# -------------------------
+# Thesis figures and LaTeX tables
+# -------------------------
+# Rebuilt by scripts/thesis (plot_duration_rate.py, latex_tables.py); the
+# copies used in the thesis live in the thesis repository.
+results/thesis_uncertainty/*.tex
+results/thesis_uncertainty/*.pdf
+results/thesis_uncertainty/*.png

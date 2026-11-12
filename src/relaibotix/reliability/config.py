@@ -71,6 +71,46 @@ class ExposureAssumptions:
 
 
 @dataclass(frozen=True)
+class GearFatigueMechanism:
+    """Optional load-dependent failure mechanism of a gear-driven joint.
+
+    The component's nominal failure rate is split between the existing
+    operating-time event (share ``1 - share``) and this event (share ``share``).
+    Its exposure follows the reducer load-life law
+    ``(|torque| / rated_torque)^exponent * |delta_position| / rated_speed``,
+    so one second at rated torque and rated speed equals one equivalent second.
+    With ``share = 0`` the results equal the model without this mechanism.
+    """
+
+    share: float
+    rated_torque: float
+    rated_speed: float
+    exponent: float = 3.0
+    source: str = "harmonic_drive_rated_life_formula"
+    # Equivalent fatigue seconds per operating second at the condition the
+    # nominal failure rate refers to. 1.0 calibrates at rated torque and speed;
+    # a smaller value calibrates at a typical, lighter operating point.
+    reference_rate: float = 1.0
+
+    def __post_init__(self) -> None:
+        if not 0.0 <= self.share <= 1.0:
+            raise ValueError("Gear-fatigue share must lie in [0, 1].")
+        if self.reference_rate <= 0.0:
+            raise ValueError("Gear-fatigue reference_rate must be positive.")
+        if self.rated_torque <= 0.0 or self.rated_speed <= 0.0:
+            raise ValueError("Gear-fatigue rated torque and rated speed must be positive.")
+        if self.exponent <= 0.0:
+            raise ValueError("Gear-fatigue exponent must be positive.")
+
+    def parameters(self) -> dict[str, float]:
+        return {
+            "rated_torque": self.rated_torque,
+            "rated_speed": self.rated_speed,
+            "exponent": self.exponent,
+        }
+
+
+@dataclass(frozen=True)
 class ComponentConfig:
     name: str
     component_type: str
@@ -84,8 +124,20 @@ class ComponentConfig:
     distance_thresholds: tuple[float, float] | None = None
     distance_unit: str | None = None
     exposure_references: Mapping[str, float] = field(default_factory=dict)
+    gear_fatigue: GearFatigueMechanism | None = None
 
     def __post_init__(self) -> None:
+        if self.gear_fatigue is not None:
+            if self.redundancy_copies != 1:
+                raise ValueError(
+                    f"Component '{self.name}' cannot combine gear fatigue with redundancy."
+                )
+            if self.always_active or not self.features.get("position") or not (
+                self.features.get("effort") or self.features.get("torque")
+            ):
+                raise ValueError(
+                    f"Gear fatigue for '{self.name}' requires measured position and effort."
+                )
         if not self.name or not self.component_type:
             raise ValueError("Component name and type must not be empty.")
         if not 0.0 <= self.failure_probability <= 1.0:
@@ -130,6 +182,16 @@ class RobotConfig:
         return sum(any(component.features.values()) for component in self.components.values())
 
     @property
+    def gear_fatigue_parameters(self) -> dict[str, dict[str, float]]:
+        """Behavioral parameters of the optional gear-fatigue mechanisms."""
+
+        return {
+            name: component.gear_fatigue.parameters()
+            for name, component in self.components.items()
+            if component.gear_fatigue is not None
+        }
+
+    @property
     def redundant_components(self) -> Mapping[str, int]:
         return {
             name: component.redundancy_copies
@@ -140,11 +202,16 @@ class RobotConfig:
     def build_fault_tree(
         self,
         *,
-        component_probabilities: Mapping[str, float] | None = None,
+        component_probabilities: Mapping[str, float | Mapping[str, float]] | None = None,
         active_components: list[str] | tuple[str, ...] | None = None,
         top_event: str = "system_failure",
     ) -> FaultTreeModel:
-        """Build the standard OR-of-components tree with explicit redundant copies."""
+        """Build the standard OR-of-components tree with explicit redundant copies.
+
+        A component probability may also be a mapping from failure mechanism to
+        probability. The component then becomes an OR gate ``loss_of_<name>``
+        over one basic event ``<name>__<mechanism>`` per mechanism.
+        """
 
         selected = tuple(active_components) if active_components is not None else tuple(self.components)
         unknown = set(selected) - set(self.components)
@@ -160,7 +227,30 @@ class RobotConfig:
         top_children: list[str] = []
         for name in selected:
             component = self.components[name]
-            probability = float(supplied.get(name, component.failure_probability))
+            supplied_value = supplied.get(name, component.failure_probability)
+            if isinstance(supplied_value, Mapping):
+                if component.redundancy_copies != 1:
+                    raise ValueError(
+                        f"Mechanism probabilities are not supported for redundant '{name}'."
+                    )
+                if not supplied_value:
+                    raise ValueError(f"Mechanism probabilities for '{name}' are empty.")
+                events = []
+                for mechanism, mechanism_probability in supplied_value.items():
+                    value = float(mechanism_probability)
+                    if not 0.0 <= value <= 1.0:
+                        raise ValueError(
+                            f"Failure probability for '{name}' mechanism '{mechanism}' "
+                            "must lie in [0, 1]."
+                        )
+                    event = f"{name}__{mechanism}"
+                    basic_events[event] = value
+                    events.append(event)
+                gate_name = f"loss_of_{name}"
+                gates[gate_name] = Gate("OR", tuple(events))
+                top_children.append(gate_name)
+                continue
+            probability = float(supplied_value)
             if not 0.0 <= probability <= 1.0:
                 raise ValueError(f"Failure probability for '{name}' must lie in [0, 1].")
             if component.redundancy_copies == 1:
@@ -177,6 +267,102 @@ class RobotConfig:
             raise ValueError("A fault tree requires at least one active component.")
         gates[top_event] = Gate("OR", tuple(top_children))
         return FaultTreeModel(top_event, basic_events, gates)
+
+
+def _gear_fatigue(
+    raw: object,
+    component_name: str,
+    references: Mapping[str, float],
+) -> GearFatigueMechanism | None:
+    """Parse the optional ``failure_mechanisms.gear_fatigue`` block.
+
+    Rated values can be absolute (``rated_torque``, ``rated_speed``) or a
+    fraction of the component's configured limits in ``exposure_references``
+    (``rated_torque_fraction``, ``rated_speed_fraction``).
+    """
+
+    if raw is None:
+        return None
+    if not isinstance(raw, Mapping):
+        raise ValueError(f"Component '{component_name}' failure_mechanisms must be an object.")
+    unknown = set(raw) - {"gear_fatigue"}
+    if unknown:
+        raise ValueError(
+            f"Component '{component_name}' has unknown failure mechanisms: {sorted(unknown)}"
+        )
+    block = raw.get("gear_fatigue")
+    if block is None:
+        return None
+    if not isinstance(block, Mapping) or "share" not in block:
+        raise ValueError(f"Gear fatigue for '{component_name}' requires an object with 'share'.")
+
+    def rated(absolute: str, fraction: str, reference: str) -> float:
+        if absolute in block:
+            return float(block[absolute])
+        if fraction in block:
+            if reference not in references:
+                raise ValueError(
+                    f"Gear fatigue '{fraction}' for '{component_name}' requires "
+                    f"exposure_references.{reference}."
+                )
+            return float(block[fraction]) * float(references[reference])
+        raise ValueError(
+            f"Gear fatigue for '{component_name}' requires '{absolute}' or '{fraction}'."
+        )
+
+    return GearFatigueMechanism(
+        share=float(block["share"]),
+        rated_torque=rated("rated_torque", "rated_torque_fraction", "effort"),
+        rated_speed=rated("rated_speed", "rated_speed_fraction", "velocity"),
+        exponent=float(block.get("exponent", 3.0)),
+        source=str(block.get("source", "harmonic_drive_rated_life_formula")),
+        reference_rate=float(block.get("reference_rate", 1.0)),
+    )
+
+
+def with_gear_fatigue(
+    config: RobotConfig,
+    *,
+    share: float,
+    rated_torque_fraction: float = 0.5,
+    rated_speed_fraction: float = 1.0,
+    exponent: float = 3.0,
+    reference_rate: float = 1.0,
+    components: list[str] | tuple[str, ...] | None = None,
+) -> RobotConfig:
+    """Return a copy of ``config`` with gear fatigue on measured joints.
+
+    Joints are components with position and effort features and velocity and
+    effort exposure references. Rated values are fractions of those references.
+    The original configuration is not modified.
+    """
+
+    from dataclasses import replace
+
+    selected = set(components) if components is not None else None
+    updated = dict(config.components)
+    for name, component in config.components.items():
+        if selected is not None and name not in selected:
+            continue
+        has_signals = component.features.get("position") and (
+            component.features.get("effort") or component.features.get("torque")
+        )
+        has_references = {"effort", "velocity"} <= set(component.exposure_references)
+        if component.always_active or not has_signals or not has_references:
+            continue
+        if component.redundancy_copies != 1:
+            continue
+        updated[name] = replace(
+            component,
+            gear_fatigue=GearFatigueMechanism(
+                share=share,
+                rated_torque=rated_torque_fraction * component.exposure_references["effort"],
+                rated_speed=rated_speed_fraction * component.exposure_references["velocity"],
+                exponent=exponent,
+                reference_rate=reference_rate,
+            ),
+        )
+    return replace(config, components=updated)
 
 
 def _redundancy_copies(value: object, component_name: str) -> int:
@@ -369,6 +555,9 @@ def load_robot_config(path: str | Path) -> RobotConfig:
                 else None
             ),
             exposure_references=exposure_references,
+            gear_fatigue=_gear_fatigue(
+                definition.get("failure_mechanisms"), str(name), exposure_references
+            ),
         )
     return RobotConfig(
         robot_id=str(robot["id"]),

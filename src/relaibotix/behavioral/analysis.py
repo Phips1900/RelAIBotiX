@@ -409,6 +409,55 @@ def _normalized_product_exposures(
     return output, available, torque_distance_available, additive_available
 
 
+def _gear_fatigue_exposures(
+    features: np.ndarray,
+    timestamps: np.ndarray,
+    episodes: np.ndarray,
+    joints: Mapping[str, Mapping[str, tuple[int, ...]]],
+    parameters: Mapping[str, Mapping[str, float]],
+) -> dict[str, np.ndarray]:
+    """Per-interval reducer load-life exposure in equivalent seconds.
+
+    For interval ``i`` of a joint the exposure is
+    ``(|tau_i| / rated_torque)^m * |q_(i+1) - q_i| / rated_speed``. The torque at
+    the left endpoint is used, matching the left-endpoint skill attribution.
+    One second at rated torque and rated speed gives one equivalent second.
+    Intervals across episode boundaries and non-finite samples contribute zero.
+    Multi-axis components sum the axes when position and effort have the same
+    number of columns; otherwise the largest absolute effort is used.
+    """
+
+    interval_count = max(0, len(features) - 1)
+    same_episode = (
+        episodes[1:] == episodes[:-1] if interval_count else np.zeros(0, dtype=bool)
+    )
+    output: dict[str, np.ndarray] = {}
+    for joint, values in parameters.items():
+        columns = joints.get(joint, {})
+        if "pos" not in columns or "effort" not in columns:
+            continue
+        rated_torque = float(values["rated_torque"])
+        rated_speed = float(values["rated_speed"])
+        exponent = float(values["exponent"])
+        position = features[:, columns["pos"]]
+        effort = features[:, columns["effort"]]
+        if position.ndim == 1:
+            position = position[:, np.newaxis]
+        if effort.ndim == 1:
+            effort = effort[:, np.newaxis]
+        steps = np.abs(np.diff(position, axis=0))
+        if effort.shape[1] == position.shape[1]:
+            load = (np.abs(effort[:-1]) / rated_torque) ** exponent
+            per_axis = load * steps / rated_speed
+        else:
+            load = (np.max(np.abs(effort[:-1]), axis=1, keepdims=True) / rated_torque) ** exponent
+            per_axis = load * steps / rated_speed
+        exposure = np.where(np.isfinite(per_axis), per_axis, 0.0).sum(axis=1)
+        exposure[~same_episode] = 0.0
+        output[joint] = exposure
+    return output
+
+
 class BehavioralAnalyzer:
     """Calculate time, position, velocity, and effort metrics from labeled trajectories."""
 
@@ -423,8 +472,14 @@ class BehavioralAnalyzer:
         effort_multipliers: tuple[float, float, float] = (1.0, 2.0, 5.0),
         normalized_product_reference_fraction: float = 0.3,
         normalized_product_window_seconds: float = 1.0,
+        gear_fatigue: Mapping[str, Mapping[str, float]] | None = None,
     ) -> None:
         self.thresholds = thresholds or BehavioralThresholds()
+        # Optional and off by default: without it the outputs are unchanged.
+        self.gear_fatigue = {
+            str(component): {str(key): float(value) for key, value in parameters.items()}
+            for component, parameters in (gear_fatigue or {}).items()
+        }
         self.skill_names = dict(skill_names or {})
         self.component_features = component_features
         self.component_references = {
@@ -487,6 +542,17 @@ class BehavioralAnalyzer:
             window_seconds=self.normalized_product_window_seconds,
             thresholds=self.thresholds,
         )
+        fatigue_exposures = (
+            _gear_fatigue_exposures(values, times, episodes, joints, self.gear_fatigue)
+            if self.gear_fatigue
+            else {}
+        )
+        missing_fatigue = sorted(set(self.gear_fatigue) - set(fatigue_exposures))
+        if missing_fatigue:
+            raise ValueError(
+                "Gear fatigue requires position and effort measurements for: "
+                + ", ".join(missing_fatigue)
+            )
 
         segment_rows: list[dict[str, object]] = []
         joint_rows: list[dict[str, object]] = []
@@ -525,20 +591,25 @@ class BehavioralAnalyzer:
             }
             segment_rows.append(segment)
             for joint, columns in joints.items():
-                joint_rows.append(
-                    self._joint_metrics(
-                        segment_values,
-                        segment_times,
-                        columns,
-                        joint,
-                        segment,
-                        self.component_references.get(joint, {}),
-                        {
-                            name: exposure[start:interval_end]
-                            for name, exposure in normalized_exposures.get(joint, {}).items()
-                        },
-                    )
+                row = self._joint_metrics(
+                    segment_values,
+                    segment_times,
+                    columns,
+                    joint,
+                    segment,
+                    self.component_references.get(joint, {}),
+                    {
+                        name: exposure[start:interval_end]
+                        for name, exposure in normalized_exposures.get(joint, {}).items()
+                    },
                 )
+                if self.gear_fatigue:
+                    row["gear_fatigue_exposure"] = (
+                        float(np.sum(fatigue_exposures[joint][start:interval_end]))
+                        if joint in fatigue_exposures
+                        else float("nan")
+                    )
+                joint_rows.append(row)
             if base_columns:
                 base_rows.append(
                     self._base_metrics(
@@ -549,6 +620,13 @@ class BehavioralAnalyzer:
         segments = pd.DataFrame(segment_rows)
         joint_metrics = pd.DataFrame(joint_rows)
         base_metrics = pd.DataFrame(base_rows)
+        optional_metadata: dict[str, object] = {}
+        if self.gear_fatigue:
+            optional_metadata["gear_fatigue"] = {
+                "formula": "(abs(effort) / rated_torque)^exponent * abs(delta_position) / rated_speed",
+                "parameters": self.gear_fatigue,
+                "skill_attribution": "left_endpoint",
+            }
         return BehavioralResult(
             segments=segments,
             joint_metrics=joint_metrics,
@@ -557,6 +635,7 @@ class BehavioralAnalyzer:
             base_metrics=base_metrics,
             base_summary=self._summarize_base(base_metrics),
             metadata={
+                **optional_metadata,
                 "behavioral_thresholds": self.thresholds.as_dict(),
                 "measurement_mapping": (
                     "robot_config" if self.component_features is not None else "feature_names"
@@ -1234,9 +1313,16 @@ class BehavioralAnalyzer:
 
     @staticmethod
     def _summarize_joints(metrics: pd.DataFrame) -> pd.DataFrame:
+        optional = {}
+        if "gear_fatigue_exposure" in metrics.columns:
+            optional["gear_fatigue_exposure"] = (
+                "gear_fatigue_exposure",
+                lambda value: value.sum(min_count=1),
+            )
         return (
             metrics.groupby(["skill_id", "skill", "joint"], as_index=False)
             .agg(
+                **optional,
                 n_segments=("segment_index", "count"),
                 total_traveled_distance=("traveled_distance", lambda value: value.sum(min_count=1)),
                 total_traveled_distance_utilization=("traveled_distance_utilization", lambda value: value.sum(min_count=1)),

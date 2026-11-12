@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 import json
 import math
 from pathlib import Path
@@ -29,11 +29,19 @@ class ReliabilityResult:
     failure_probability_source: str
     behavior_thresholds_verified: bool | None
     exposure_model: str
+    # Only filled when a component configures an optional failure mechanism.
+    mechanism_failures: pd.DataFrame = field(default_factory=pd.DataFrame)
 
     def write_json(self, output_path: str | Path) -> Path:
         destination = Path(output_path)
         destination.parent.mkdir(parents=True, exist_ok=True)
+        optional: dict[str, object] = {}
+        if not self.mechanism_failures.empty:
+            optional["mechanism_failures"] = json.loads(
+                self.mechanism_failures.to_json(orient="records")
+            )
         payload = {
+            **optional,
             "exposure_model": self.exposure_model,
             "exposure_assumptions": self.exposure_assumptions,
             "failure_probability_source": self.failure_probability_source,
@@ -256,6 +264,21 @@ def analyze_reliability(
                 "exposure for the configured reference fraction. Run the behavior "
                 "command again with the same robot configuration."
             )
+    fatigue_parameters = config.gear_fatigue_parameters
+    if fatigue_parameters:
+        recorded_fatigue = behavior.metadata.get("gear_fatigue", {})
+        recorded_parameters = (
+            recorded_fatigue.get("parameters") if isinstance(recorded_fatigue, dict) else None
+        )
+        if recorded_parameters != fatigue_parameters or (
+            "gear_fatigue_exposure" not in behavior.joint_summary.columns
+        ):
+            raise ValueError(
+                "Behavioral results do not contain gear-fatigue exposure for the configured "
+                "rated torque, rated speed, and exponent. Run the behavior command again "
+                "with the same robot configuration."
+            )
+    mechanism_rows: list[dict[str, object]] = []
     required_skill_columns = {"skill_id", "skill", "n_segments", "total_duration"}
     if not required_skill_columns.issubset(behavior.skill_summary.columns):
         missing = sorted(required_skill_columns - set(behavior.skill_summary.columns))
@@ -521,6 +544,51 @@ def analyze_reliability(
             hazard = rate * effective_exposure
             probability = 1.0 if math.isinf(hazard) else -math.expm1(-hazard)
             probabilities[name] = probability
+            fatigue = component.gear_fatigue
+            if fatigue is not None and fatigue.share > 0.0:
+                # Split the nominal rate between operating time and gear fatigue.
+                fatigue_exposure = (
+                    float(usage["gear_fatigue_exposure"].sum(min_count=1)) / occurrences
+                    if not usage.empty
+                    else 0.0
+                )
+                if not math.isfinite(fatigue_exposure):
+                    fatigue_exposure = 0.0
+                time_hazard = (1.0 - fatigue.share) * rate * effective_exposure
+                fatigue_hazard = (
+                    fatigue.share * rate * fatigue_exposure / fatigue.reference_rate
+                )
+                time_probability = (
+                    1.0 if math.isinf(time_hazard) else -math.expm1(-time_hazard)
+                )
+                fatigue_probability = (
+                    1.0 if math.isinf(fatigue_hazard) else -math.expm1(-fatigue_hazard)
+                )
+                probabilities[name] = {
+                    "operating_time": time_probability,
+                    "gear_fatigue": fatigue_probability,
+                }
+                hazard = time_hazard + fatigue_hazard
+                probability = 1.0 - (1.0 - time_probability) * (1.0 - fatigue_probability)
+                mechanism_rows.append({
+                    "skill_id": skill_id,
+                    "skill": skill,
+                    "component": name,
+                    "share_gear_fatigue": fatigue.share,
+                    "rated_torque": fatigue.rated_torque,
+                    "rated_speed": fatigue.rated_speed,
+                    "exponent": fatigue.exponent,
+                    "reference_rate": fatigue.reference_rate,
+                    "operating_time_exposure": effective_exposure,
+                    "gear_fatigue_exposure": fatigue_exposure,
+                    "operating_time_hazard": time_hazard,
+                    "gear_fatigue_hazard": fatigue_hazard,
+                    "operating_time_probability": time_probability,
+                    "gear_fatigue_probability": fatigue_probability,
+                    "gear_fatigue_hazard_fraction": (
+                        fatigue_hazard / hazard if hazard > 0.0 else 0.0
+                    ),
+                })
             component_rows.append({
                 "skill_id": skill_id,
                 "skill": skill,
@@ -608,6 +676,7 @@ def analyze_reliability(
         failure_probability_source=config.probability_source,
         behavior_thresholds_verified=thresholds_verified,
         exposure_model=exposure_model,
+        mechanism_failures=pd.DataFrame(mechanism_rows),
     )
 
 
