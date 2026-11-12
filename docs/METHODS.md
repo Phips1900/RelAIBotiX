@@ -95,8 +95,7 @@ point. Joints with this mechanism cannot use redundancy. The mechanism needs
 logged torque, so it is not applicable to LIBERO and SO-101 recordings.
 
 `relaibotix.reliability.config.with_gear_fatigue(config, share=...)` adds the
-mechanism to all measured joints in memory for parameter sweeps;
-`scripts/thesis/fatigue_sweep.py` runs the sweep over a manifest.
+mechanism to all measured joints in memory, for example for parameter sweeps.
 
 ## Nominal one-minute component probabilities
 
