@@ -89,6 +89,16 @@ def _h5_parser() -> argparse.ArgumentParser:
         help="Unavailable or unused feature column to remove; repeat as needed.",
     )
     select_parser.add_argument("--overwrite", action="store_true")
+
+    rosbag_parser = commands.add_parser(
+        "from-rosbag",
+        help="Convert ROS 1 or ROS 2 bags into a RelAIBotiX HDF5 input (needs the 'ros' extra).",
+    )
+    rosbag_parser.add_argument("mapping", type=Path, help="JSON mapping of topics and controller phases.")
+    rosbag_parser.add_argument("output", type=Path)
+    rosbag_parser.add_argument("bags", type=Path, nargs="+")
+    rosbag_parser.add_argument("--rate", type=float, default=None, help="Resample to this rate in Hz.")
+    rosbag_parser.add_argument("--overwrite", action="store_true")
     return parser
 
 
@@ -99,6 +109,13 @@ def _run_h5(arguments: Sequence[str]) -> int:
         return 0
     if args.h5_command == "validate":
         return 0 if _print_validation(args.input, args.config) else 1
+
+    if args.h5_command == "from-rosbag":
+        from .data.rosbag import convert_rosbags
+
+        output = convert_rosbags(args.mapping, args.bags, args.output, rate_hz=args.rate, overwrite=args.overwrite)
+        print(f"Converted {len(args.bags)} bag(s) -> {output}")
+        return 0 if _print_validation(output) else 1
 
     if args.h5_command == "select":
         output = select_h5_episodes(

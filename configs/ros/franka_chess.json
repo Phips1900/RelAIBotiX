@@ -1,0 +1,22 @@
+{
+  "joint_topic": "/joint_states",
+  "joint_names": ["panda_joint1", "panda_joint2", "panda_joint3", "panda_joint4",
+                  "panda_joint5", "panda_joint6", "panda_joint7"],
+  "gripper_topic": "/franka_gripper/joint_states",
+  "gripper_max_width": 0.08,
+  "pose_topic": "/franka_state_controller/franka_states",
+  "pose_field": "O_T_EE",
+  "skill_topic": "/chess_robot/current_skill",
+  "episode_end": ["TASK_COMPLETED"],
+  "split_radius_m": 0.01,
+  "labels": {
+    "MOVE_TO_SCAN_POSE": "move",
+    "RETURN_TO_SCAN_POSE": "move",
+    "OPEN_GRIPPER": {"after": {"MOVE_TO_TARGET": "place", "MOVE_TO_DISCARD_ZONE": "place"}, "default": "move"},
+    "PICK_SOURCE_PIECE": ["move", "pick"],
+    "PICK_CAPTURED_PIECE": ["move", "pick"],
+    "CLOSE_GRIPPER": "pick",
+    "MOVE_TO_TARGET": ["carry", "place"],
+    "MOVE_TO_DISCARD_ZONE": ["carry", "place"]
+  }
+}

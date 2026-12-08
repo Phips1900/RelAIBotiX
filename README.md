@@ -123,6 +123,24 @@ relaibotix h5 select recording.h5 selected.h5 \
   --drop-feature unavailable_measurement
 ```
 
+## ROS bag input
+
+Recordings from ROS 1 or ROS 2 robots can be converted without a ROS installation:
+
+```bash
+python -m pip install -e '.[ros]'
+relaibotix h5 from-rosbag configs/ros/franka_chess.json chess.h5 game_01.bag game_02.bag
+```
+
+The bag must contain the joint states (position, velocity, effort), the gripper joint
+states, and a `std_msgs/String` topic on which the controller publishes its current
+phase. The JSON mapping names these topics, maps the controller phases to the skills
+`move`, `pick`, `carry`, and `place`, and lists the phase that ends an execution.
+A phase can also be split where the end effector arrives above its target, which
+needs a pose topic. The controller labels replace the skill detector, so programmed
+and language-driven controllers need no detector checkpoint. `--rate` resamples the
+signals to a uniform rate.
+
 ## Complete pipeline
 
 Run validation, optional flat-to-canonical conversion, mandatory skill inference,

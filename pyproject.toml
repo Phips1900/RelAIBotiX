@@ -42,6 +42,9 @@ gui = [
   "matplotlib>=3.8",
   "PySide6>=6.7",
 ]
+ros = [
+  "rosbags>=0.10",
+]
 dev = [
   "pytest>=8.0",
 ]
