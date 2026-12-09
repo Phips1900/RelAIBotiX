@@ -8,6 +8,7 @@
   "pose_field": "O_T_EE",
   "skill_topic": "/chess_robot/current_skill",
   "episode_end": ["TASK_COMPLETED"],
+  "episode_abort": ["ABORT_RECOVERY"],
   "split_radius_m": 0.01,
   "labels": {
     "MOVE_TO_SCAN_POSE": "move",
@@ -15,8 +16,12 @@
     "OPEN_GRIPPER": {"after": {"MOVE_TO_TARGET": "place", "MOVE_TO_DISCARD_ZONE": "place"}, "default": "move"},
     "PICK_SOURCE_PIECE": ["move", "pick"],
     "PICK_CAPTURED_PIECE": ["move", "pick"],
+    "MOVE_TO_CAPTURED_PIECE": ["move", "pick"],
     "CLOSE_GRIPPER": "pick",
+    "PICK": "pick",
     "MOVE_TO_TARGET": ["carry", "place"],
-    "MOVE_TO_DISCARD_ZONE": ["carry", "place"]
+    "MOVE_TO_TARGET_PIECE": ["carry", "place"],
+    "MOVE_TO_DISCARD_ZONE": ["carry", "place"],
+    "PLACE": "place"
   }
 }

@@ -17,7 +17,7 @@ JOINTS = [f"panda_joint{i}" for i in range(1, 8)]
 MAPPING = {
     "joint_topic": "/joint_states", "joint_names": JOINTS,
     "gripper_topic": "/gripper/joint_states", "gripper_max_width": 0.08,
-    "skill_topic": "/relaibotix/skill", "episode_end": ["end"],
+    "skill_topic": "/relaibotix/skill", "episode_end": ["end"], "episode_abort": ["abort"],
     "labels": {"start": "move", "move": "move", "pick": "pick", "carry": "carry",
                "place": {"after": {"carry": "place"}, "default": "move"}},
 }
@@ -27,7 +27,8 @@ PHASES = [(0.0, "start"), (0.5, "move"), (1.0, "pick"), (1.5, "carry"), (2.0, "p
           (5.5, "move"), (6.0, "pick")]
 
 
-def _write(path, version):
+def _write(path, version, phases=None):
+    phases = phases or PHASES
     store = get_typestore(Stores.ROS1_NOETIC if version == 1 else Stores.ROS2_HUMBLE)
     JointState, String = store.types["sensor_msgs/msg/JointState"], store.types["std_msgs/msg/String"]
     Header, Time = store.types["std_msgs/msg/Header"], store.types["builtin_interfaces/msg/Time"]
@@ -51,7 +52,7 @@ def _write(path, version):
         cj = writer.add_connection("/joint_states", JointState.__msgtype__, **kw)
         cg = writer.add_connection("/gripper/joint_states", JointState.__msgtype__, **kw)
         cs = writer.add_connection("/relaibotix/skill", String.__msgtype__, **kw)
-        events = [(t, cs, String(data=name)) for t, name in PHASES]
+        events = [(t, cs, String(data=name)) for t, name in phases]
         for t in np.arange(0.0, 6.5, 0.05):
             events.append((t, cj, joint_state(t, JOINTS, np.full(7, t))))
             events.append((t + 0.01, cg, joint_state(t, ["f1", "f2"], [0.02, 0.02])))
@@ -86,3 +87,14 @@ def test_resampling_and_missing_phase(tmp_path):
     broken = dict(MAPPING, labels={k: v for k, v in MAPPING["labels"].items() if k != "carry"})
     with pytest.raises(ValueError, match="carry"):
         convert_rosbags(broken, [bag], tmp_path / "broken.h5")
+
+
+def test_aborted_execution_is_dropped(tmp_path):
+    bag = tmp_path / "test.bag"
+    phases = [(0.0, "move"), (0.5, "pick"), (1.0, "abort"), (1.5, "move"), (2.0, "pick"), (2.5, "carry"),
+              (3.0, "place"), (3.5, "end")]
+    _write(bag, 1, phases)
+    out = convert_rosbags(MAPPING, [bag], tmp_path / "out.h5")
+    with h5py.File(out) as h:
+        assert len(json.loads(h.attrs["episodes_json"])) == 1
+        assert h["timestamps"][:].max() < 2.1

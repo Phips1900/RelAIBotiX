@@ -805,6 +805,16 @@ class BehavioralAnalyzer:
                 [f"run_{run_id:06d}" for run_id in run_ids],
                 dtype=object,
             )
+            label_attrs = source[label_path].attrs
+            flat_skill_names = None
+            if "class_skill_ids" in label_attrs and "class_names_json" in label_attrs:
+                names_json = label_attrs["class_names_json"]
+                if isinstance(names_json, bytes):
+                    names_json = names_json.decode("utf-8")
+                flat_skill_names = {
+                    int(skill_id): str(name)
+                    for skill_id, name in zip(label_attrs["class_skill_ids"], json.loads(str(names_json)))
+                }
             result = self.analyze(
                 features=feature_dataset[:],
                 feature_names=decode_feature_names(feature_dataset),
@@ -812,6 +822,7 @@ class BehavioralAnalyzer:
                 timestamps=timestamps,
                 episode_ids=run_ids,
                 episode_keys=episode_keys,
+                skill_names=flat_skill_names,
             )
             return self._trim_after_final_skill(
                 result,

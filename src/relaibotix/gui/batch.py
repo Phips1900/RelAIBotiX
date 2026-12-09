@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pandas as pd
-from matplotlib import colormaps
 from PySide6.QtCore import QUrl, Signal
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
@@ -26,7 +25,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .results import DataTable, PlotPanel, _GRID
+from . import theme
+from .results import DataTable, PlotPanel
 
 
 class BatchPage(QWidget):
@@ -91,7 +91,7 @@ class BatchPage(QWidget):
         actions = QHBoxLayout()
         note = QLabel("This workflow uses the stored, reviewed detector predictions declared by the legacy manifest.")
         note.setWordWrap(True)
-        note.setStyleSheet("color: #667085;")
+        note.setObjectName("muted")
         actions.addWidget(note, 1)
         self.run_button = QPushButton("Run experiment set")
         self.run_button.clicked.connect(self._request_run)
@@ -193,8 +193,15 @@ class BatchPage(QWidget):
         self.summary.setText("<h3>Experiment set failed</h3><p>Review Details for the cause.</p>")
         self.results.setCurrentWidget(self.log)
 
+    def redraw(self) -> None:
+        """Redraw the comparison plots with the active theme."""
+
+        if getattr(self, "_last_output", None) is not None:
+            self.load_results(self._last_output)
+
     def load_results(self, output_directory: str | Path) -> None:
         output = Path(output_directory)
+        self._last_output = output
         frame = pd.read_csv(output / "paper_results.csv")
         self.table.set_frame(frame)
         included = int((frame["scope"] == "included").sum())
@@ -210,7 +217,7 @@ class BatchPage(QWidget):
             self.failure_plot,
             frame,
             "system_failure_probability_per_run",
-            "Failure probability per run",
+            "Failure probability per execution, P_F",
             logarithmic=True,
         )
         self._comparison_plot(
@@ -234,7 +241,8 @@ class BatchPage(QWidget):
         values["label"] = values["task"].astype(str) + " — " + values["policy"].astype(str)
         values = values.sort_values(column)
         tasks = values["task"].astype(str).drop_duplicates().tolist()
-        colors = {task: colormaps["tab10"](index % 10) for index, task in enumerate(tasks)}
+        series = theme.current().series
+        colors = {task: series[index % len(series)] for index, task in enumerate(tasks)}
         axes = panel.axes()
         axes.barh(
             values["label"],
@@ -245,7 +253,7 @@ class BatchPage(QWidget):
             axes.set_xscale("log")
         axes.set_title(title)
         axes.set_xlabel(title + (" (log scale)" if logarithmic else ""))
-        axes.grid(axis="x", color=_GRID, linewidth=0.7, alpha=0.65)
+        axes.grid(axis="x", color=theme.current().grid, linewidth=0.8)
         axes.grid(axis="y", visible=False)
         panel.canvas.draw_idle()
 

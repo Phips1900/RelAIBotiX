@@ -12,8 +12,9 @@ maps controller phases to skills:
 * ``"PHASE": {"after": {"PREVIOUS": "skill"}, "default": "skill"}`` chooses the
   skill from the preceding phase.
 
-An execution ends with a phase listed in ``episode_end``; executions cut off at
-the end of a bag are dropped. The joint-state messages define the time base,
+An execution ends with a phase listed in ``episode_end``; an execution that
+reaches a phase listed in ``episode_abort`` and executions cut off at the end of
+a bag are dropped. The joint-state messages define the time base,
 and all other signals are interpolated onto it; ``rate_hz`` resamples the time
 base to a uniform grid. Bags are read with the ``rosbags`` library, which needs
 no ROS installation (``pip install relaibotix[ros]``).
@@ -75,6 +76,7 @@ def _label_samples(t: np.ndarray, phases, mapping: Mapping, xyz: np.ndarray):
     labels = np.zeros(len(t), dtype=np.int64)
     episode = np.full(len(t), -1, dtype=np.int64)
     rules, ends = mapping["labels"], set(mapping["episode_end"])
+    aborts = set(mapping.get("episode_abort", []))
     radius = float(mapping.get("split_radius_m", 0.01))
     current, previous, meta, open_episode = 0, None, [], False
     for i, (start, name) in enumerate(phases):
@@ -84,6 +86,13 @@ def _label_samples(t: np.ndarray, phases, mapping: Mapping, xyz: np.ndarray):
             if open_episode:
                 meta[-1]["end"] = start
                 current += 1
+            open_episode, previous = False, name
+            continue
+        if name in aborts:
+            if open_episode:
+                dropped = episode == current
+                labels[dropped], episode[dropped] = 0, -1
+                meta.pop()
             open_episode, previous = False, name
             continue
         if name not in rules:
@@ -167,7 +176,9 @@ def convert_rosbags(
         handle.create_dataset("episode_ids", data=np.concatenate(episodes))
         skills = np.concatenate(labels)
         handle.create_dataset("skills/ground_truth", data=skills)
-        handle.create_dataset("skills/predicted", data=skills)
+        predicted = handle.create_dataset("skills/predicted", data=skills)
+        predicted.attrs["class_skill_ids"] = np.array(list(SKILL_IDS.values()), dtype=np.int64)
+        predicted.attrs["class_names_json"] = json.dumps([name.capitalize() for name in SKILL_IDS])
         handle.attrs["skill_names_json"] = json.dumps({v: k for k, v in SKILL_IDS.items()})
         handle.attrs["episodes_json"] = json.dumps(meta)
         handle.attrs["source"] = "ROS bag; labels are controller phases mapped to skills"

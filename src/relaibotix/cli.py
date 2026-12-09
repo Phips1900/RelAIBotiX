@@ -713,11 +713,14 @@ def _pipeline_parser() -> argparse.ArgumentParser:
     parser.add_argument("--minimum-skill-frames", type=int)
     parser.add_argument("--target-stride", type=int, default=1)
     parser.add_argument(
+        "--labels-from-recording",
         "--legacy-existing-predictions",
+        dest="legacy_existing_predictions",
         action="store_true",
         help=(
-            "Reproduce legacy experiments using predictions already stored in the HDF5 "
-            "file. New analyses must run skill inference."
+            "Use the skill labels stored in the HDF5 file instead of running a detector, for "
+            "example labels published by a programmed or language-driven controller, or reviewed "
+            "detector predictions of earlier experiments."
         ),
     )
     parser.add_argument(
@@ -745,10 +748,10 @@ def _run_pipeline(arguments: Sequence[str]) -> int:
     if args.legacy_existing_predictions:
         if not inspect_h5(source).skill_labels:
             raise ValueError(
-                "Legacy reproduction requires detector predictions already stored in the HDF5 file."
+                "--labels-from-recording requires skill labels stored in the HDF5 file."
             )
         predicted = source
-        print("Legacy reproduction: using detector predictions already stored in the HDF5 file.")
+        print("Using the skill labels stored in the HDF5 file; no detector is run.")
     else:
         if inspect_h5(source).layout == "flat":
             source = args.output / "canonical.h5"

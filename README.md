@@ -51,7 +51,12 @@ The desktop application provides native file selection, robot-configuration and
 checkpoint selection, HDF5 validation, background execution of the complete
 pipeline, optional exact PRISM/STORM verification, and a concise results overview.
 It invokes the same in-process workflow as the command-line interface; reliability
-calculations are not reimplemented in the GUI.
+calculations are not reimplemented in the GUI. Skill labels come either from a
+pretrained detector or from the recording itself, for example labels published by a
+programmed or language-driven controller (`--labels-from-recording` on the command
+line). ROS 1 and ROS 2 bags can be imported directly. The **Model** tab shows the
+generated DTMC, the fault tree of each skill, and the exported PRISM code with syntax
+highlighting. Light, dark, and midnight themes are available in the header.
 
 After a run, the window switches to a result dashboard containing cumulative
 traveled distance by component and physical unit, total duration by skill,
@@ -73,7 +78,7 @@ checksums rather than machine-specific SSD paths. Select the released dataset ro
 in the GUI before running the batch.
 
 Old paper recordings that already contain reviewed detector predictions can enable
-**Use stored predictions (legacy paper reproduction only)**. This option is explicit
+**Use the labels stored in the recording**. This option is explicit
 and disabled by default. New recordings must use a compatible registered detector
 or a supplied checkpoint.
 

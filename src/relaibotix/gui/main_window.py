@@ -9,8 +9,8 @@ from pathlib import Path
 import sys
 import traceback
 
-from PySide6.QtCore import QObject, QRunnable, QThreadPool, QUrl, Signal, Slot
-from PySide6.QtGui import QDesktopServices, QFont
+from PySide6.QtCore import QObject, QRunnable, Qt, QThreadPool, QUrl, Signal, Slot
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -25,11 +25,15 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QProgressBar,
     QPushButton,
+    QRadioButton,
+    QSizePolicy,
     QTabWidget,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
 
+from . import theme
 from .batch import BatchPage
 from .results import ResultsView
 
@@ -78,7 +82,7 @@ class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
         self.setWindowTitle("RelAIBotiX")
-        self.resize(1150, 850)
+        self.resize(1320, 900)
         self.thread_pool = QThreadPool.globalInstance()
         self._active_worker: _CommandWorker | None = None
         self._busy_buttons: list[QPushButton] = []
@@ -88,64 +92,96 @@ class MainWindow(QMainWindow):
 
     def _build_ui(self) -> None:
         central = QWidget()
+        central.setObjectName("root")
         root = QVBoxLayout(central)
-        root.setContentsMargins(24, 20, 24, 20)
-        root.setSpacing(14)
+        root.setContentsMargins(24, 18, 24, 18)
+        root.setSpacing(10)
 
         title = QLabel("RelAIBotiX")
-        title.setFont(QFont(title.font().family(), 22, QFont.Weight.DemiBold))
+        title.setObjectName("title")
+        subtitle = QLabel("Hardware reliability models from recorded robot executions, for any controller")
+        subtitle.setObjectName("subtitle")
+        titles = QVBoxLayout()
+        titles.setSpacing(0)
+        titles.addWidget(title)
+        titles.addWidget(subtitle)
         header = QHBoxLayout()
-        header.addWidget(title)
+        header.addLayout(titles)
         header.addStretch()
+        header.addWidget(QLabel("Theme"))
+        self.theme_box = QComboBox()
+        self.theme_box.addItems(list(theme.THEMES))
+        self.theme_box.setCurrentText(theme.current().name)
+        self.theme_box.currentTextChanged.connect(self._theme_changed)
+        header.addWidget(self.theme_box)
+        header.addSpacing(8)
         self.setup_toggle = QPushButton("Hide setup")
         self.setup_toggle.setCheckable(True)
         self.setup_toggle.setChecked(True)
         self.setup_toggle.toggled.connect(self._toggle_setup)
         header.addWidget(self.setup_toggle)
-        subtitle = QLabel("Behavioral and reliability analysis for robot learning policies")
-        subtitle.setStyleSheet("color: #667085;")
         root.addLayout(header)
-        root.addWidget(subtitle)
 
         single_page = QWidget()
         single = QVBoxLayout(single_page)
-        single.setContentsMargins(8, 8, 8, 8)
-        single.setSpacing(12)
+        single.setContentsMargins(10, 10, 10, 10)
+        single.setSpacing(10)
 
         self.setup_container = QWidget()
         setup = QVBoxLayout(self.setup_container)
         setup.setContentsMargins(0, 0, 0, 0)
-        setup.setSpacing(12)
+        setup.setSpacing(8)
         setup.addWidget(self._input_group())
-        setup.addWidget(self._skill_group())
-        setup.addWidget(self._analysis_group())
+        columns = QHBoxLayout()
+        columns.setSpacing(10)
+        columns.addWidget(self._skill_group(), 1)
+        columns.addWidget(self._analysis_group(), 1)
+        setup.addLayout(columns)
+
+        self.advanced_toggle = QToolButton()
+        self.advanced_toggle.setText("▸ Advanced settings")
+        self.advanced_toggle.setCheckable(True)
+        self.advanced_toggle.toggled.connect(self._toggle_advanced)
+        self.advanced_group = self._advanced_group()
+        self.advanced_group.setVisible(False)
 
         actions = QHBoxLayout()
-        self.validate_button = QPushButton("Validate HDF5")
+        actions.addWidget(self.advanced_toggle)
+        actions.addStretch()
+        self.validate_button = QPushButton("Validate input")
         self.run_button = QPushButton("Run complete analysis")
+        self.run_button.setObjectName("primary")
         self.run_button.setDefault(True)
         self.validate_button.clicked.connect(self._validate)
         self.run_button.clicked.connect(self._run_analysis)
-        self._busy_buttons = [self.validate_button, self.run_button]
-        actions.addStretch()
+        self._busy_buttons = [self.validate_button, self.run_button, self.import_button]
         actions.addWidget(self.validate_button)
         actions.addWidget(self.run_button)
         setup.addLayout(actions)
+        setup.addWidget(self.advanced_group)
 
         self.progress = QProgressBar()
         self.progress.setRange(0, 1)
         self.progress.setValue(0)
+        self.progress.setTextVisible(False)
+        self.progress.setMaximumHeight(8)
         setup.addWidget(self.progress)
+        # the setup keeps its natural height; the results view takes the remaining space
+        self.setup_container.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         single.addWidget(self.setup_container)
 
         self.results = ResultsView()
+        self.results.setMinimumHeight(260)
         self.summary = self.results.summary
         self.log = self.results.log
         single.addWidget(self.results, 1)
 
+        footer = QHBoxLayout()
+        footer.addStretch()
         open_output = QPushButton("Open output folder")
         open_output.clicked.connect(self._open_output)
-        single.addWidget(open_output)
+        footer.addWidget(open_output)
+        single.addLayout(footer)
 
         self.batch_page = BatchPage()
         self.batch_page.run_requested.connect(self._start_batch_worker)
@@ -156,6 +192,11 @@ class MainWindow(QMainWindow):
         root.addWidget(self.workspace, 1)
         self.setCentralWidget(central)
 
+    def _theme_changed(self, name: str) -> None:
+        theme.apply_theme(name)
+        self.results.redraw()
+        self.batch_page.redraw()
+
     def _workspace_changed(self, index: int) -> None:
         self.setup_toggle.setVisible(index == 0)
 
@@ -163,71 +204,108 @@ class MainWindow(QMainWindow):
         self.setup_container.setVisible(visible)
         self.setup_toggle.setText("Hide setup" if visible else "Show setup")
 
+    def _toggle_advanced(self, visible: bool) -> None:
+        self.advanced_group.setVisible(visible)
+        self.advanced_toggle.setText(("▾" if visible else "▸") + " Advanced settings")
+
+    @staticmethod
+    def _path_row(edit: QLineEdit, slot, button_attr: QPushButton | None = None) -> tuple[QHBoxLayout, QPushButton]:
+        row = QHBoxLayout()
+        row.addWidget(edit, 1)
+        button = button_attr or QPushButton("Browse…")
+        button.setMaximumWidth(90)
+        button.clicked.connect(slot)
+        row.addWidget(button)
+        return row, button
+
     def _input_group(self) -> QGroupBox:
-        group = QGroupBox("1. Input data")
+        group = QGroupBox("1  Input")
         form = QFormLayout(group)
+        form.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
         self.input_path = QLineEdit()
-        input_row = QHBoxLayout()
-        input_row.addWidget(self.input_path)
-        browse_input = QPushButton("Browse…")
-        browse_input.setMaximumWidth(100)
-        browse_input.clicked.connect(self._browse_input)
-        input_row.addWidget(browse_input)
-        form.addRow("HDF5 file", input_row)
+        self.input_path.setPlaceholderText("Recording in RelAIBotiX HDF5 format")
+        row, _ = self._path_row(self.input_path, self._browse_input)
+        self.import_button = QPushButton("Import ROS bag…")
+        self.import_button.setToolTip("Convert ROS 1 or ROS 2 bags with a topic mapping into an HDF5 input")
+        self.import_button.clicked.connect(self._import_rosbag)
+        row.addWidget(self.import_button)
+        form.addRow("Recording", row)
 
         self.config_box = QComboBox()
         self.config_box.setEditable(True)
         config_row = QHBoxLayout()
-        config_row.addWidget(self.config_box)
+        config_row.addWidget(self.config_box, 1)
         browse_config = QPushButton("Browse…")
-        browse_config.setMaximumWidth(100)
+        browse_config.setMaximumWidth(90)
         browse_config.clicked.connect(self._browse_config)
         config_row.addWidget(browse_config)
-        form.addRow("Robot configuration", config_row)
+        form.addRow("Robot", config_row)
 
         self.output_path = QLineEdit(str(Path.cwd() / "artifacts" / "gui_run"))
-        output_row = QHBoxLayout()
-        output_row.addWidget(self.output_path)
-        browse_output = QPushButton("Browse…")
-        browse_output.setMaximumWidth(100)
-        browse_output.clicked.connect(self._browse_output)
-        output_row.addWidget(browse_output)
-        form.addRow("Output folder", output_row)
+        row, _ = self._path_row(self.output_path, self._browse_output)
+        form.addRow("Output folder", row)
         return group
 
     def _skill_group(self) -> QGroupBox:
-        group = QGroupBox("2. Skill detection")
-        form = QFormLayout(group)
+        group = QGroupBox("2  Skill labels")
+        layout = QVBoxLayout(group)
+        self.labels_detector = QRadioButton("Detect with a pretrained skill detector")
+        self.labels_recording = QRadioButton("Use the labels stored in the recording")
+        self.labels_detector.setChecked(True)
+        hint = QLabel("For example, labels published by a programmed or language-driven controller.")
+        hint.setObjectName("muted")
+        hint.setWordWrap(True)
         self.detector_box = QComboBox()
         self.detector_box.currentIndexChanged.connect(self._detector_changed)
-        form.addRow("Pretrained detector", self.detector_box)
+        self.labels_recording.toggled.connect(self._labels_changed)
+        layout.addWidget(self.labels_detector)
+        layout.addWidget(self.detector_box)
+        layout.addSpacing(4)
+        layout.addWidget(self.labels_recording)
+        layout.addWidget(hint)
+        layout.addStretch()
+        return group
 
-        self.legacy_predictions = QCheckBox(
-            "Use stored predictions (legacy paper reproduction only)"
-        )
-        self.legacy_predictions.toggled.connect(self._legacy_changed)
-        form.addRow("Legacy data", self.legacy_predictions)
+    def _analysis_group(self) -> QGroupBox:
+        group = QGroupBox("3  Reliability analysis")
+        form = QFormLayout(group)
+        form.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
+        self.exposure_model = QComboBox()
+        self.exposure_model.addItem("Operating time + torque + motion", "additive_normalized")
+        self.exposure_model.addItem("Low / medium / high bands", "bands")
+        self.exposure_model.addItem("Continuous interpolation", "continuous")
+        self.exposure_model.addItem("Normalized velocity × effort × distance", "normalized_product")
+        self.exposure_model.addItem("Torque-weighted traveled distance", "torque_distance")
+        form.addRow("Exposure", self.exposure_model)
+        self.sensitivity = QCheckBox("Component sensitivity, factor")
+        self.sensitivity.setChecked(True)
+        self.sensitivity_factor = QDoubleSpinBox()
+        self.sensitivity_factor.setRange(1.01, 1000.0)
+        self.sensitivity_factor.setValue(10.0)
+        row = QHBoxLayout()
+        row.addWidget(self.sensitivity)
+        row.addWidget(self.sensitivity_factor)
+        row.addStretch()
+        form.addRow("Sensitivity", row)
+        self.prism = QCheckBox("PRISM")
+        self.storm = QCheckBox("Storm")
+        solver_row = QHBoxLayout()
+        solver_row.addWidget(self.prism)
+        solver_row.addWidget(self.storm)
+        solver_row.addStretch()
+        form.addRow("Verify (exact)", solver_row)
+        return group
 
-        self.checkpoint_root = QLineEdit(
-            os.environ.get("RELAIBOTIX_CHECKPOINT_ROOT", "artifacts/checkpoints")
-        )
-        root_row = QHBoxLayout()
-        root_row.addWidget(self.checkpoint_root)
-        self.checkpoint_root_button = QPushButton("Browse…")
-        self.checkpoint_root_button.setMaximumWidth(100)
-        self.checkpoint_root_button.clicked.connect(self._browse_checkpoint_root)
-        root_row.addWidget(self.checkpoint_root_button)
-        form.addRow("Checkpoint folder", root_row)
-
+    def _advanced_group(self) -> QGroupBox:
+        group = QGroupBox("Advanced settings")
+        form = QFormLayout(group)
+        form.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
+        self.checkpoint_root = QLineEdit(os.environ.get("RELAIBOTIX_CHECKPOINT_ROOT", "artifacts/checkpoints"))
+        row, self.checkpoint_root_button = self._path_row(self.checkpoint_root, self._browse_checkpoint_root)
+        form.addRow("Checkpoint folder", row)
         self.checkpoint_path = QLineEdit()
-        checkpoint_row = QHBoxLayout()
-        checkpoint_row.addWidget(self.checkpoint_path)
-        self.checkpoint_button = QPushButton("Browse…")
-        self.checkpoint_button.setMaximumWidth(100)
-        self.checkpoint_button.clicked.connect(self._browse_checkpoint)
-        checkpoint_row.addWidget(self.checkpoint_button)
-        form.addRow("Custom checkpoint", checkpoint_row)
-
+        row, self.checkpoint_button = self._path_row(self.checkpoint_path, self._browse_checkpoint)
+        form.addRow("Custom checkpoint", row)
         self.modality_box = QComboBox()
         self.modality_box.addItems(("auto", "timeseries", "camera", "hybrid"))
         self.modality_box.currentTextChanged.connect(self._modality_changed)
@@ -236,61 +314,24 @@ class MainWindow(QMainWindow):
         row = QHBoxLayout()
         row.addWidget(QLabel("Modality"))
         row.addWidget(self.modality_box)
-        row.addSpacing(20)
+        row.addSpacing(16)
         row.addWidget(QLabel("Device"))
         row.addWidget(self.device_box)
-        form.addRow("Inference", row)
-
-        self.video_path = QLineEdit()
-        video_row = QHBoxLayout()
-        video_row.addWidget(self.video_path)
-        self.video_button = QPushButton("Browse…")
-        self.video_button.setMaximumWidth(100)
-        self.video_button.clicked.connect(self._browse_video)
-        video_row.addWidget(self.video_button)
-        form.addRow("Aligned video folder", video_row)
-        self._modality_changed()
-        return group
-
-    def _analysis_group(self) -> QGroupBox:
-        group = QGroupBox("3. Reliability analysis")
-        form = QFormLayout(group)
-        self.exposure_model = QComboBox()
-        self.exposure_model.addItem(
-            "Operating time + torque + motion", "additive_normalized"
-        )
-        self.exposure_model.addItem("Low / medium / high bands", "bands")
-        self.exposure_model.addItem("Continuous interpolation", "continuous")
-        self.exposure_model.addItem(
-            "Normalized velocity × effort × distance", "normalized_product"
-        )
-        self.exposure_model.addItem(
-            "Torque-weighted traveled distance", "torque_distance"
-        )
-        form.addRow("Exposure calculation", self.exposure_model)
-        self.sensitivity = QCheckBox("Run component sensitivity analysis")
-        self.sensitivity.setChecked(True)
-        self.sensitivity_factor = QDoubleSpinBox()
-        self.sensitivity_factor.setRange(1.01, 1000.0)
-        self.sensitivity_factor.setValue(10.0)
-        row = QHBoxLayout()
-        row.addWidget(self.sensitivity)
-        row.addWidget(QLabel("Factor"))
-        row.addWidget(self.sensitivity_factor)
         row.addStretch()
-        form.addRow("Sensitivity", row)
-
-        self.prism = QCheckBox("PRISM exact")
-        self.storm = QCheckBox("STORM exact")
-        solver_row = QHBoxLayout()
-        solver_row.addWidget(self.prism)
-        solver_row.addWidget(self.storm)
-        solver_row.addStretch()
-        form.addRow("Verification", solver_row)
+        form.addRow("Inference", row)
+        self.video_path = QLineEdit()
+        row, self.video_button = self._path_row(self.video_path, self._browse_video)
+        form.addRow("Aligned video folder", row)
         self.prism_path = QLineEdit("prism")
         self.storm_path = QLineEdit("storm")
-        form.addRow("PRISM executable", self.prism_path)
-        form.addRow("STORM executable", self.storm_path)
+        row = QHBoxLayout()
+        row.addWidget(QLabel("PRISM"))
+        row.addWidget(self.prism_path, 1)
+        row.addSpacing(16)
+        row.addWidget(QLabel("Storm"))
+        row.addWidget(self.storm_path, 1)
+        form.addRow("Executables", row)
+        self._modality_changed()
         return group
 
     def _load_robot_configs(self) -> None:
@@ -341,8 +382,8 @@ class MainWindow(QMainWindow):
         self.video_path.setEnabled(needs_video)
         self.video_button.setEnabled(needs_video)
 
-    def _legacy_changed(self) -> None:
-        enabled = not self.legacy_predictions.isChecked()
+    def _labels_changed(self) -> None:
+        enabled = not self.labels_recording.isChecked()
         self.detector_box.setEnabled(enabled)
         self.modality_box.setEnabled(enabled)
         self.device_box.setEnabled(enabled)
@@ -385,7 +426,7 @@ class MainWindow(QMainWindow):
             "--device", self.device_box.currentText(),
             "--exposure-model", str(self.exposure_model.currentData()),
         ]
-        legacy = self.legacy_predictions.isChecked()
+        legacy = self.labels_recording.isChecked()
         detector = self.detector_box.currentData()
         if legacy:
             from relaibotix.data import inspect_h5
@@ -393,11 +434,11 @@ class MainWindow(QMainWindow):
             if not inspect_h5(self.input_path.text()).skill_labels:
                 QMessageBox.warning(
                     self,
-                    "No stored predictions",
-                    "This HDF5 file does not contain detector predictions for legacy reproduction.",
+                    "No stored labels",
+                    "This recording contains no skill labels. Choose a skill detector instead.",
                 )
                 return
-            arguments.append("--legacy-existing-predictions")
+            arguments.append("--labels-from-recording")
         elif detector == "__custom__":
             checkpoint = self.checkpoint_path.text().strip()
             if not Path(checkpoint).is_file():
@@ -427,8 +468,8 @@ class MainWindow(QMainWindow):
                 QMessageBox.warning(
                     self,
                     "No compatible detector",
-                    f"{error}\n\nFor an old paper dataset, enable legacy paper reproduction. "
-                    "New datasets require a compatible pretrained detector.",
+                    f"{error}\n\nIf the recording already contains skill labels, for example published "
+                    "by the controller, choose \"Use the labels stored in the recording\".",
                 )
                 return
         if self.sensitivity.isChecked():
@@ -525,6 +566,52 @@ class MainWindow(QMainWindow):
         self.log.appendPlainText(detail)
         self.summary.setText("<h3>Operation failed</h3><p>Review Details for the cause.</p>")
         self.results.setCurrentWidget(self.log)
+
+    def _import_rosbag(self) -> None:
+        bags, _ = QFileDialog.getOpenFileNames(
+            self, "Select ROS bags (ROS 1 .bag, or any file inside a ROS 2 bag folder)", "",
+            "ROS bags (*.bag *.mcap *.db3);;All files (*)")
+        if not bags:
+            return
+        sources: list[str] = []
+        for bag in bags:  # a ROS 2 bag is a folder: use the folder of its .db3/.mcap file
+            path = Path(bag)
+            source = str(path.parent if path.suffix in {".db3", ".mcap"} else path)
+            if source not in sources:
+                sources.append(source)
+        mapping_dir = Path(__file__).resolve().parents[3] / "configs" / "ros"
+        mapping, _ = QFileDialog.getOpenFileName(
+            self, "Select the topic and phase mapping", str(mapping_dir), "JSON files (*.json)")
+        if not mapping:
+            return
+        default = str(Path(sources[0]).with_suffix(".h5"))
+        output, _ = QFileDialog.getSaveFileName(self, "Save converted recording", default, "HDF5 files (*.h5)")
+        if not output:
+            return
+        self._import_output = output
+        self.log.clear()
+        self.summary.setText(f"Converting {len(sources)} bag(s)…")
+        self.progress.setRange(0, 0)
+        for button in self._busy_buttons:
+            button.setEnabled(False)
+        worker = _CommandWorker(["h5", "from-rosbag", mapping, output, *sources, "--overwrite"])
+        worker.signals.log.connect(self.log.appendPlainText)
+        worker.signals.failed.connect(self._failed)
+        worker.signals.finished.connect(self._import_finished)
+        self._active_worker = worker
+        self.thread_pool.start(worker)
+
+    def _import_finished(self, exit_code: int) -> None:
+        self._finish_busy()
+        if exit_code == 0:
+            self.input_path.setText(self._import_output)
+            self.labels_recording.setChecked(True)
+            self.summary.setText(
+                "<h3>ROS bags converted</h3><p>The recording now holds the skill labels published by the "
+                "controller; they will be used for the analysis.</p>")
+        else:
+            self.summary.setText("<h3>Conversion failed</h3><p>Review Details for the cause.</p>")
+        self.results.setCurrentIndex(0)
 
     def _browse_input(self) -> None:
         path, _ = QFileDialog.getOpenFileName(self, "Select HDF5 file", "", "HDF5 files (*.h5 *.hdf5)")
