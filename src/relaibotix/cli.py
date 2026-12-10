@@ -827,6 +827,97 @@ def _run_pipeline(arguments: Sequence[str]) -> int:
     return 0
 
 
+def _uncertainty_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="relaibotix uncertainty",
+        description="Test the estimates against the number of executions and uncertain inputs.",
+    )
+    commands = parser.add_subparsers(dest="uncertainty_command", required=True)
+    run_parser = commands.add_parser(
+        "run", help="Bootstrap, torque reference, and component-data draws for one labeled recording set."
+    )
+    run_parser.add_argument("input", type=Path, help="Labeled canonical HDF5 file")
+    run_parser.add_argument("--config", type=Path, required=True, help="Robot reliability JSON")
+    run_parser.add_argument("--output", type=Path, required=True)
+    run_parser.add_argument("--skill-labels", default=None, help="Skill-label dataset in the HDF5 file.")
+    run_parser.add_argument("--successful-only", action="store_true")
+    run_parser.add_argument("--end-after-skill")
+    run_parser.add_argument("--keep-missing-end-skill", action="store_true")
+    run_parser.add_argument("--exclude-missing-end-skill", action="store_true")
+    run_parser.add_argument("--resamples", type=int, default=1000, help="Bootstrap resamples (default: 1000).")
+    run_parser.add_argument("--draws", type=int, default=400, help="Component-data draws per mode (default: 400).")
+    run_parser.add_argument(
+        "--error-factor", type=float, default=3.0,
+        help="Error factor of the lognormal component data, 95th percentile over median (default: 3).",
+    )
+    run_parser.add_argument(
+        "--torque-fractions", default="0.1,0.2,0.3,0.5,1.0",
+        help="Torque references as fractions of the torque limit (default: 0.1,0.2,0.3,0.5,1.0).",
+    )
+    run_parser.add_argument(
+        "--seed", type=int, default=1,
+        help="Seed of the component draws; use the same value for runs that will be compared.",
+    )
+    run_parser.add_argument("--bootstrap-seed", type=int, default=None)
+    compare_parser = commands.add_parser("compare", help="Compare two uncertainty runs (ratios A / B).")
+    compare_parser.add_argument("a", type=Path, help="Output directory of the first run")
+    compare_parser.add_argument("b", type=Path, help="Output directory of the second run")
+    compare_parser.add_argument("--output", type=Path, help="Write the comparison as CSV.")
+    return parser
+
+
+def _run_uncertainty(arguments: Sequence[str]) -> int:
+    from .experiments import configured_analyzer
+    from .reliability import load_robot_config
+    from .uncertainty import UncertaintyRun, UncertaintySettings, compare_runs, run_uncertainty
+
+    args = _uncertainty_parser().parse_args(arguments)
+    if args.uncertainty_command == "compare":
+        table = compare_runs(UncertaintyRun.read(args.a), UncertaintyRun.read(args.b))
+        import pandas as pd
+
+        with pd.option_context("display.width", 200, "display.max_columns", 20):
+            print(table.to_string(index=False, float_format=lambda value: f"{value:.4g}"))
+        for row in table.itertuples():
+            verdict = "robust" if row.robust else "not robust"
+            print(f"{row.metric}: A/B = {row.ratio:.3f} -> {verdict}")
+        if args.output is not None:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            table.to_csv(args.output, index=False)
+            print(f"Comparison: {args.output}")
+        return 0
+
+    config = load_robot_config(args.config)
+    settings = UncertaintySettings(
+        resamples=args.resamples,
+        draws=args.draws,
+        error_factor=args.error_factor,
+        torque_fractions=tuple(float(value) for value in args.torque_fractions.split(",")),
+        seed=args.seed,
+    )
+
+    def analyze(varied):
+        return configured_analyzer(varied).analyze_h5(
+            args.input,
+            skill_labels_dataset=args.skill_labels,
+            successful_only=args.successful_only,
+            end_after_skill=args.end_after_skill,
+            exclude_missing_end_skill=args.exclude_missing_end_skill,
+            keep_missing_end_skill=args.keep_missing_end_skill,
+        )
+
+    run = run_uncertainty(analyze, config, settings, progress=print, bootstrap_seed=args.bootstrap_seed)
+    run.metadata["input"] = str(args.input)
+    run.metadata["config"] = str(args.config)
+    run.write(args.output)
+    for name, interval in run.summary()["intervals"].items():
+        if name in ("p_sys", "mttf_h"):
+            print(f"{name}: {interval['point']:.4g} [{interval['low']:.4g}, {interval['high']:.4g}]"
+                  f" (+/-{100 * interval['relative_half_width']:.1f} %)")
+    print(f"Results: {args.output}")
+    return 0
+
+
 def _top_level_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="relaibotix",
@@ -835,7 +926,7 @@ def _top_level_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "command",
         nargs="?",
-        choices=("h5", "config", "skills", "behavior", "reliability", "experiments", "run", "gui"),
+        choices=("h5", "config", "skills", "behavior", "reliability", "uncertainty", "experiments", "run", "gui"),
     )
     return parser
 
@@ -855,6 +946,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _run_skills(arguments[1:])
     if arguments and arguments[0] == "reliability":
         return _run_reliability(arguments[1:])
+    if arguments and arguments[0] == "uncertainty":
+        return _run_uncertainty(arguments[1:])
     if arguments and arguments[0] == "experiments":
         return _run_experiments(arguments[1:])
     if arguments and arguments[0] == "run":

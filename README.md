@@ -525,6 +525,48 @@ Set `keep_missing_terminal` to `true` when episodes containing the terminal skil
 should be trimmed at that skill while retained pick-only episodes should keep their
 complete observed duration.
 
+## Uncertainty analysis
+
+Reliability estimates from recordings are uncertain: the number of executions is
+finite, and the component data are rarely known precisely. `relaibotix uncertainty`
+tests whether a comparison of two controllers holds under these uncertainties.
+First run the analysis for each labeled recording set (for example the
+`predicted.h5` of a pipeline run):
+
+```bash
+relaibotix uncertainty run artifacts/act/predicted.h5 \
+  --config configs/robots/franka.json --end-after-skill Place --keep-missing-end-skill \
+  --output artifacts/act/uncertainty
+relaibotix uncertainty run artifacts/scripted/predicted.h5 \
+  --config configs/robots/franka.json --end-after-skill Place --keep-missing-end-skill \
+  --output artifacts/scripted/uncertainty
+```
+
+Each run writes `uncertainty.json` with 95 % bootstrap intervals of P_F, MTTF,
+mean duration, and hazard rate, together with the underlying CSV files:
+
+- `bootstrap.csv`: resamples of the executions with replacement (`--resamples`, default 1000),
+- `torque_reference.csv`: the torque at which a joint counts as fully loaded,
+  as a fraction of its limit (`--torque-fractions`, default 0.1,0.2,0.3,0.5,1.0),
+- `component_draws_shared.csv` and `component_draws_independent.csv`: lognormal
+  draws of the baseline failure probabilities with error factor 3
+  (`--draws`, default 400; `--error-factor`), with one factor shared by all joints
+  or independent factors.
+
+Then compare the two runs (ratios first / second):
+
+```bash
+relaibotix uncertainty compare artifacts/scripted/uncertainty artifacts/act/uncertainty \
+  --output artifacts/scripted_vs_act.csv
+```
+
+A difference is reported as robust if the bootstrap interval of the ratio excludes 1
+and the difference keeps its direction for every torque reference, every shared draw,
+and at least 95 % of the independent draws. Use the same `--seed`, `--draws`, and
+`--error-factor` for both runs, so that draw *i* applies the same factors to both.
+Model-form variants (Markov order, load-life term) replace parts of the model and
+are evaluated with the scripts of the journal paper.
+
 ## Current case-study scope
 
 The HDF5 and analysis interfaces are robot-independent. Existing pretrained

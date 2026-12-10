@@ -102,7 +102,7 @@ def test_h5_validate_checks_robot_config_features(tmp_path, capsys):
 def test_no_arguments_shows_new_cli_help(capsys):
     assert main([]) == 0
     output = capsys.readouterr().out
-    assert "{h5,config,skills,behavior,reliability,experiments,run,gui}" in output
+    assert "{h5,config,skills,behavior,reliability,uncertainty,experiments,run,gui}" in output
     assert "--ckpt" not in output
 
 
